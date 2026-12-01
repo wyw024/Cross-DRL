@@ -9,7 +9,7 @@
 3 gap
 4 leader_speed
 5 relative_speed
-6 light_present
+6 leader_present
 """
 
 import numpy as np
@@ -52,7 +52,7 @@ class StateDiscretizer:
             5,  # gap
             5,  # leader_speed
             5,  # relative_speed
-            2,  # light_present
+            2,  # leader_present
         )
 
     @staticmethod
@@ -94,10 +94,10 @@ class StateDiscretizer:
             obs[5], self.relative_speed_bins
         )
 
-        # light_present 是二值特征：
+        # leader_present 是二值特征：
         # 0 = 前方没有信号灯
         # 1 = 前方存在信号灯
-        light_present = int(obs[6] >= 0.5)
+        leader_present = int(obs[6] >= 0.5)
 
         state = (
             speed,
@@ -106,7 +106,7 @@ class StateDiscretizer:
             gap,
             leader_speed,
             relative_speed,
-            light_present,
+            leader_present,
         )
 
         return state
