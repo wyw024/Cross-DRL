@@ -258,6 +258,9 @@ class RuleBasedAgent:
             return self.ACTION_HARD_BRAKE
         stopping_distance = self._stopping_distance(speed, self.comfortable_decel_m_s2)
         required_distance = stopping_distance + self.stop_margin_m
+        # 红灯距离很远时先接近路口，否则车辆会从起点一直制动，看不到正常的停车过程。
+        if distance > required_distance + 8.0:
+            return self._cruise_action(state)
         # 距离不足以舒适停车，使用强制动
         if distance <= required_distance:
             return self.ACTION_HARD_BRAKE

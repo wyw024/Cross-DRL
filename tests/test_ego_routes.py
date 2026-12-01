@@ -46,6 +46,25 @@ class EgoRouteTest(unittest.TestCase):
         finally:
             env.close()
 
+    def test_forced_red_phase(self):
+        env = IntersectionEnv(traffic_density='low', randomize_signal_phase=False)
+        try:
+            observation, info = env.reset(seed=42, options={'initial_signal_phase': 2})
+            self.assertEqual(env.connection.trafficlight.getPhase('junction'), 2)
+            self.assertEqual(info['initial_phase_offset_s'], 45)
+            self.assertEqual(observation[2], 0.0)
+        finally:
+            env.close()
+
+    def test_invalid_forced_phase(self):
+        env = IntersectionEnv()
+        try:
+            with self.assertRaises(ValueError):
+                env.reset(options={'initial_signal_phase': 4})
+            self.assertIsNone(env.connection)
+        finally:
+            env.close()
+
 
 if __name__ == '__main__':
     unittest.main()

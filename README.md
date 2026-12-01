@@ -191,7 +191,17 @@ SUMO 安装、Conda 环境创建、环境检查和相关问题排查见 [SUMO �
 python main.py --gui --density medium --route straight
 ```
 
-`--density` 可取值 `low`、`medium`、`high`、`extreme`，`--route` 可取值 `straight`、`left`、`right`。
+若想依次看到直行、左转、右转，以及车辆接近路口、在红灯前停车并在绿灯后继续，可运行：
+
+```bash
+python main.py --gui --density low --route all --start-red
+```
+
+`--route` 可取值 `straight`、`left`、`right`、`all`；`all` 会依次重开三个回合。演示使用规则控制器控制纵向加速度，路线在回合开始前选定，并非模型实时决定转向。终端会显示信号变化、红灯静止等待步数、目标出口以及是否通过路口。`--start-red` 将初始信号设为南北方向红灯以便复现等待场景；不传时保持原来的随机初始相位。`--density` 可取值 `low`、`medium`、`high`、`extreme`。演示结果不是 DQN 策略成绩。
+
+在 VS Code 中打开本仓库时，选择仓库内的 `.venv/Scripts/python.exe` 作为 Python 解释器。若用 `eclipse-sumo` 安装了 SUMO 程序，演示入口会自动读取其 `SUMO_HOME`；使用独立安装的 SUMO 时，仍按环境配置文档设置该变量。演示入口只需 Gymnasium、NumPy、TraCI、SUMOLib 和 SUMO；训练脚本还需要完整的训练依赖。
+
+本次规则控制器在远离红灯停止线时会先接近路口，再在停车距离内制动；这会改变规则基线的行为。若要与旧版规则基线做数值比较，需要重新运行相同配置的评估。
 
 ### 8.2 交通流统计
 

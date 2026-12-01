@@ -334,18 +334,23 @@ class IntersectionEnv(gym.Env):
     # ========================================================
     # 6. 随机化初始信号灯相位
     # ========================================================
-    def _randomize_initial_signal_phase(self):
+    def _randomize_initial_signal_phase(self, initial_phase=None):
         """
         随机化信号灯初始相位。
         不通过推进 SUMO 仿真来实现随机化，
         而是直接设置 TLS 当前 phase 和剩余持续时间。
         这样不会在 episode 开始前额外生成背景车辆。
         """
-        if not self.randomize_signal_phase:
+        if initial_phase is None and not self.randomize_signal_phase:
             self.initial_phase_offset_s = 0
             return
         try:
-            offset = int(self.np_random.integers(0, SIGNAL_CYCLE_LENGTH))
+            if initial_phase is not None:
+                if not isinstance(initial_phase, int) or not 0 <= initial_phase < len(SIGNAL_PHASE_DURATIONS):
+                    raise ValueError(f"initial_signal_phase 必须是 0 到 {len(SIGNAL_PHASE_DURATIONS) - 1} 的整数")
+                offset = sum(SIGNAL_PHASE_DURATIONS[:initial_phase])
+            else:
+                offset = int(self.np_random.integers(0, SIGNAL_CYCLE_LENGTH))
             self.initial_phase_offset_s = offset
             elapsed = offset
             phase_index = 0
@@ -574,6 +579,13 @@ class IntersectionEnv(gym.Env):
         route = options.get("ego_route", self.default_ego_route)
         if route not in EGO_ROUTES:
             raise ValueError(f"ego_route 必须是 {list(EGO_ROUTES)}")
+        initial_phase = options.get("initial_signal_phase")
+        if initial_phase is not None and (
+            isinstance(initial_phase, bool)
+            or not isinstance(initial_phase, int)
+            or not 0 <= initial_phase < len(SIGNAL_PHASE_DURATIONS)
+        ):
+            raise ValueError(f"initial_signal_phase 必须是 0 到 {len(SIGNAL_PHASE_DURATIONS) - 1} 的整数")
         self.ego_route = route
         self.route_id, self.exit_edge = EGO_ROUTES[route]
         # ----------------------------------------------------
@@ -623,7 +635,7 @@ class IntersectionEnv(gym.Env):
         # ----------------------------------------------------
         # 随机初始信号灯相位
         # ----------------------------------------------------
-        self._randomize_initial_signal_phase()
+        self._randomize_initial_signal_phase(initial_phase)
         # ----------------------------------------------------
         # 插入主车：检查路线并添加
         # ----------------------------------------------------
