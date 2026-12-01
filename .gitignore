@@ -1,6 +1,8 @@
 __pycache__/
 .venv/
 *.pyc
+models/q_learning_lane/
+results/*_lane/
 results/models/*
 results/logs/*
 results/figures/*

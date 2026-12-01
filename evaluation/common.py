@@ -57,6 +57,7 @@ EPISODE_FIELDS = [
     "passed", "collision", "red_light_violation", "teleported", "truncated",
     "signal_uncertain", "pass_time_s", "mean_speed_m_s", "stopped_steps",
     "hard_brake_steps", "min_leader_gap_m",
+    "lane_change_attempts", "lane_changes_completed", "lane_change_rejected",
 ] + [f"action_{i}_ratio" for i in range(ACTION_COUNT)]
 
 SUMMARY_FIELDS = [
@@ -68,6 +69,7 @@ SUMMARY_FIELDS = [
     "timeout_rate", "teleport_rate", "signal_uncertain_rate",
     "mean_pass_time_s", "pass_time_episodes",
     "mean_speed_m_s", "mean_stopped_steps", "mean_hard_brake_steps", "min_leader_gap_m",
+    "mean_lane_change_attempts", "mean_lane_changes_completed", "mean_lane_change_rejected",
 ] + [f"action_{i}_ratio" for i in range(ACTION_COUNT)]
 
 
@@ -86,6 +88,8 @@ def add_common_args(parser):
     parser.add_argument("--seed", type=int, default=DEFAULT_TEST_SEED,
                         help="first test seed; episode i uses seed + i for every algorithm")
     parser.add_argument("--gui", action="store_true")
+    parser.add_argument("--lane-change", action="store_true",
+                        help="evaluate the 13D goal-conditioned, 15-action lane-change task")
     parser.add_argument("--gui-delay", type=int, default=200)
     parser.add_argument("--output-dir", type=Path, default=None,
                         help="default: results/<algorithm>/ (or .../seed_<S>/ with --train-seed)")
@@ -162,15 +166,20 @@ def run_episode(env, agent, algorithm, density, route, episode, seed, step_secon
     pass_step = None
     speeds, gaps = [], []
     stopped = hard_brakes = 0
+    lane_change_attempts = lane_changes_completed = lane_change_rejected = 0
     action_counts = [0] * ACTION_COUNT
     terminated = truncated = False
 
     while not (terminated or truncated):
         action = int(agent.select_action(observation, info, training=False))
-        action_counts[action] += 1
+        action_counts[action % ACTION_COUNT] += 1
         observation, reward, terminated, truncated, info = env.step(action)
         total_reward += float(reward)
         steps += 1
+        lane_change_attempts += int(info.get("lane_change_requested", False))
+        lane_changes_completed += int(info.get("lane_change_completed", False))
+        lane_change_rejected += int(info.get("lane_change_requested", False)
+                                    and not info.get("lane_change_allowed", False))
 
         if info.get("passed_intersection") and not passed:
             passed, pass_step = True, steps
@@ -203,6 +212,9 @@ def run_episode(env, agent, algorithm, density, route, episode, seed, step_secon
         "mean_speed_m_s": round(float(np.mean(speeds)), 4) if speeds else None,
         "stopped_steps": stopped, "hard_brake_steps": hard_brakes,
         "min_leader_gap_m": round(min(gaps), 3) if gaps else None,
+        "lane_change_attempts": lane_change_attempts,
+        "lane_changes_completed": lane_changes_completed,
+        "lane_change_rejected": lane_change_rejected,
     }
     for i, count in enumerate(action_counts):
         record[f"action_{i}_ratio"] = round(count / steps, 4) if steps else 0.0
@@ -255,6 +267,9 @@ def summarize(records, algorithm, density, route):
         "mean_stopped_steps": _mean([r["stopped_steps"] for r in rows]),
         "mean_hard_brake_steps": _mean([r["hard_brake_steps"] for r in rows]),
         "min_leader_gap_m": round(min(gaps), 3) if gaps else None,
+        "mean_lane_change_attempts": _mean([r["lane_change_attempts"] for r in rows]),
+        "mean_lane_changes_completed": _mean([r["lane_changes_completed"] for r in rows]),
+        "mean_lane_change_rejected": _mean([r["lane_change_rejected"] for r in rows]),
     }
     for name, hits in (("safe_pass", safe), ("collision", collisions), ("red_violation", reds)):
         summary[f"{name}_ci95_low"], summary[f"{name}_ci95_high"] = wilson_interval(hits, n)
@@ -281,6 +296,10 @@ def print_summary(summaries):
         print(f"  停车步数 {num(s['mean_stopped_steps'], '{:.1f}')}    "
               f"急刹步数 {num(s['mean_hard_brake_steps'], '{:.1f}')}    "
               f"最小前车间距 {num(s['min_leader_gap_m'])} m")
+        if s["algorithm"].endswith("_lane"):
+            print(f"  平均换道请求 {num(s['mean_lane_change_attempts'], '{:.1f}')}    "
+                  f"完成 {num(s['mean_lane_changes_completed'], '{:.1f}')}    "
+                  f"初筛拒绝 {num(s['mean_lane_change_rejected'], '{:.1f}')}")
     print("=" * 78)
 
 
@@ -344,7 +363,9 @@ def run_evaluation(agent, algorithm, args, output_dir=None):
 
     env = IntersectionEnv(render_mode="human" if args.gui else None,
                           max_steps=args.max_steps, traffic_density=densities[0],
-                          gui_delay_ms=args.gui_delay)
+                          gui_delay_ms=args.gui_delay,
+                          lane_change_control=args.lane_change,
+                          randomize_ego_spawn=args.lane_change)
     records = []
     try:
         for density in densities:

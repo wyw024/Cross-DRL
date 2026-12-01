@@ -15,13 +15,15 @@ from baseline.rule_based import RuleBasedAgent
 from environment.sumo_env import IntersectionEnv
 
 
-def run_route(route, args):
+def run_route(route, args, seed):
     env = IntersectionEnv(
         render_mode="human" if args.gui else None,
         traffic_density=args.density,
         ego_route=route,
         max_steps=args.max_steps,
         gui_delay_ms=args.gui_delay_ms,
+        lane_change_control=args.lane_change,
+        randomize_ego_spawn=args.random_spawn,
     )
     agent = RuleBasedAgent()
     waiting_steps = 0
@@ -29,11 +31,15 @@ def run_route(route, args):
     previous_signal = None
     try:
         options = {"initial_signal_phase": 2} if args.start_red else None
-        observation, info = env.reset(seed=args.seed, options=options)
-        print(f"\n路线={route}  出口={info['exit_edge']}  初始相位={info['initial_phase_offset_s']}s")
+        observation, info = env.reset(seed=seed, options=options)
+        print(f"\n路线={route}  出口={info['exit_edge']}  "
+              f"起点={info['ego_depart_position_m']:.1f}m  "
+              f"起始车道={info['ego_depart_lane']}  初始相位={info['initial_phase_offset_s']}s")
         for step in range(args.max_steps):
             action = agent.select_action(observation, info)
             observation, reward, terminated, truncated, info = env.step(action)
+            if info.get("lane_change_completed"):
+                print(f"  第 {step + 1} 步：安全换道完成")
             signal = info["current_signal"]
             speed = info["speed_m_s"]
             waiting = signal == "red" and speed < 0.5 and not info["crossed_stop_line"]
@@ -85,10 +91,12 @@ def main():
     parser.add_argument("--seed", type=int, default=42, help="可复现的随机种子")
     parser.add_argument("--max-steps", type=int, default=300)
     parser.add_argument("--gui-delay-ms", type=int, default=300)
+    parser.add_argument("--random-spawn", action="store_true", help="随机选择合法起点；换道模式下也随机起始车道")
+    parser.add_argument("--lane-change", action="store_true", help="启用纵向加速度与安全换道联合动作")
     args = parser.parse_args()
 
     routes = ("straight", "left", "right") if args.route == "all" else (args.route,)
-    outcomes = [run_route(route, args) for route in routes]
+    outcomes = [run_route(route, args, args.seed + index) for index, route in enumerate(routes)]
     if not all(outcomes):
         raise SystemExit("至少一条路线未成功通过；请查看上方的碰撞、红灯和信号记录。")
 

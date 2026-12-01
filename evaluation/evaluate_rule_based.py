@@ -21,7 +21,7 @@ def main():
                              formatter_class=argparse.RawDescriptionHelpFormatter))
     args = parser.parse_args()
     check_args(parser, args)
-    run_evaluation(RuleBasedAgent(), "rule_based", args)
+    run_evaluation(RuleBasedAgent(), "rule_based_lane" if args.lane_change else "rule_based", args)
 
 
 if __name__ == "__main__":

@@ -30,21 +30,25 @@ def train_one_seed(args, train_seed):
     from environment.sumo_env import IntersectionEnv
 
     root = Path(__file__).resolve().parents[1]
-    output = root / "results" / args.algorithm / f"seed_{train_seed}"
+    experiment_name = args.algorithm + ("_lane" if args.lane_change else "")
+    output = root / "results" / experiment_name / f"seed_{train_seed}"
     output.mkdir(parents=True, exist_ok=True)
 
     decay = resolve_epsilon_decay(args.epsilon_decay, args.epsilon_start, args.epsilon_min,
                                   args.episodes, args.epsilon_reach)
+    first_density = args.density if args.density in ("low", "medium", "high", "extreme") else "medium"
+    env = IntersectionEnv(render_mode="human" if args.gui else None,
+                          max_steps=args.max_steps, traffic_density=first_density,
+                          lane_change_control=args.lane_change,
+                          randomize_ego_spawn=args.lane_change)
     agent_type = DQNAgent if args.algorithm == "dqn" else DoubleDQNAgent
     agent = agent_type(seed=train_seed, learning_rate=args.learning_rate, gamma=args.gamma,
                        epsilon=args.epsilon_start, epsilon_min=args.epsilon_min,
                        epsilon_decay=decay, hidden_size=args.hidden_size,
+                       observation_dim=env.observation_dim, action_count=env.action_space.n,
                        buffer_capacity=args.buffer_capacity, batch_size=args.batch_size,
                        target_update_interval=args.target_update_interval)
     sampler = ScenarioSampler(args.density, args.routes, train_seed)
-    first_density = args.density if args.density in ("low", "medium", "high", "extreme") else "medium"
-    env = IntersectionEnv(render_mode="human" if args.gui else None,
-                          max_steps=args.max_steps, traffic_density=first_density)
     print(f"[{args.algorithm} | train seed {train_seed}] density={args.density} "
           f"routes={list(args.routes)} episodes={args.episodes}\n  "
           + describe_schedule(decay, args.epsilon_start, args.epsilon_min, args.episodes))
@@ -129,6 +133,8 @@ def build_parser():
                         help="fraction of episodes after which auto-decay reaches epsilon-min")
     parser.add_argument("--save-interval", type=int, default=25)
     parser.add_argument("--gui", action="store_true")
+    parser.add_argument("--lane-change", action="store_true",
+                        help="train the 13D goal-conditioned, 15-action lane-change task")
     return parser
 
 

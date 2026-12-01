@@ -18,7 +18,8 @@ import numpy as np
 class StateDiscretizer:
     """使用固定阈值将7维连续观测映射为离散状态。"""
 
-    def __init__(self):
+    def __init__(self, lane_change_control=False):
+        self.lane_change_control = bool(lane_change_control)
         # 速度、前车速度：归一化范围 [0, 1]
         self.speed_bins = np.array(
             [0.15, 0.35, 0.55, 0.75], dtype=np.float32
@@ -54,6 +55,8 @@ class StateDiscretizer:
             5,  # relative_speed
             2,  # leader_present
         )
+        if self.lane_change_control:
+            self.state_shape += (3, 2, 2, 2)  # goal, lane, safe-left, safe-right
 
     @staticmethod
     def _digitize(value, bins):
@@ -70,9 +73,10 @@ class StateDiscretizer:
         """
         obs = np.asarray(observation, dtype=np.float32)
 
-        if obs.shape != (7,):
+        expected_dim = 13 if self.lane_change_control else 7
+        if obs.shape != (expected_dim,):
             raise ValueError(
-                f"状态必须是7维，当前收到的形状为 {obs.shape}"
+                f"状态必须是{expected_dim}维，当前收到的形状为 {obs.shape}"
             )
 
         if not np.all(np.isfinite(obs)):
@@ -81,8 +85,8 @@ class StateDiscretizer:
         # 按环境 observation_space 的范围进行保护性截断
         obs = np.clip(
             obs,
-            np.array([0, 0, 0, 0, 0, -1, 0], dtype=np.float32),
-            np.array([1, 1, 1, 1, 1, 1, 1], dtype=np.float32),
+            np.array([0, 0, 0, 0, 0, -1, 0] + ([0] * 6 if self.lane_change_control else []), dtype=np.float32),
+            np.array([1, 1, 1, 1, 1, 1, 1] + ([1] * 6 if self.lane_change_control else []), dtype=np.float32),
         )
 
         speed = self._digitize(obs[0], self.speed_bins)
@@ -108,6 +112,9 @@ class StateDiscretizer:
             relative_speed,
             leader_present,
         )
+        if self.lane_change_control:
+            state += (int(np.argmax(obs[7:10])), int(obs[10] >= 0.5),
+                      int(obs[11] >= 0.5), int(obs[12] >= 0.5))
 
         return state
 

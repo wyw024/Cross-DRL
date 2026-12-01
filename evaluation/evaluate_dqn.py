@@ -40,15 +40,18 @@ def main():
     agent_type = DQNAgent if args.algorithm == "dqn" else DoubleDQNAgent
 
     def load_agent(train_seed):
-        model = args.model or result_dir(ROOT / "results", args.algorithm, train_seed) / "checkpoint.pt"
+        experiment_name = args.algorithm + ("_lane" if args.lane_change else "")
+        model = args.model or result_dir(ROOT / "results", experiment_name, train_seed) / "checkpoint.pt"
         if not model.exists():
             raise FileNotFoundError(
                 f"找不到模型：{model}\n请先运行 python -m training.train_{args.algorithm}")
-        agent = agent_type(hidden_size=args.hidden_size, seed=args.seed)
+        agent = agent_type(hidden_size=args.hidden_size, seed=args.seed,
+                           observation_dim=13 if args.lane_change else 7,
+                           action_count=15 if args.lane_change else 5)
         agent.load(model)        # raises ValueError if algorithm or network size does not match
         return agent
 
-    run_evaluation_for_seeds(args, args.algorithm, load_agent)
+    run_evaluation_for_seeds(args, args.algorithm + ("_lane" if args.lane_change else ""), load_agent)
 
 
 if __name__ == "__main__":

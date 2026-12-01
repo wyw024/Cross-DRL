@@ -19,8 +19,8 @@ class DQNAgent:
             raise ValueError("dimensions and batch_size must be positive")
         if target_update_interval <= 0:
             raise ValueError("target_update_interval must be positive")
-        self.observation_dim = observation_dim
-        self.action_count = action_count
+        self.observation_dim = int(observation_dim)
+        self.action_count = int(action_count)
         self.hidden_size = hidden_size
         self.gamma = gamma
         self.epsilon = epsilon
@@ -96,8 +96,8 @@ class DQNAgent:
                     "observation_dim": self.observation_dim,
                     "action_count": self.action_count, "hidden_size": self.hidden_size,
                     "online": self.online.state_dict(), "target": self.target.state_dict(),
-                    "optimizer": self.optimizer.state_dict(), "epsilon": self.epsilon,
-                    "update_count": self.update_count}, path)
+                    "optimizer": self.optimizer.state_dict(), "epsilon": float(self.epsilon),
+                    "update_count": int(self.update_count)}, path)
 
     def load(self, path, resume=False):
         checkpoint = torch.load(path, map_location=self.device, weights_only=True)

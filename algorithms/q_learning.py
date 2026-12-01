@@ -11,7 +11,7 @@ from algorithms.state_discretizer import StateDiscretizer
 class QLearningAgent:
     """表格型 Q-learning 智能体。"""
 
-    def __init__(self, learning_rate=0.10, gamma=0.99, epsilon=1.0, epsilon_min=0.05, epsilon_decay=0.995, action_count=5, seed=42):
+    def __init__(self, learning_rate=0.10, gamma=0.99, epsilon=1.0, epsilon_min=0.05, epsilon_decay=0.995, action_count=5, seed=42, lane_change_control=False):
         self.learning_rate = learning_rate
         self.gamma = gamma
         self.epsilon = epsilon
@@ -20,7 +20,7 @@ class QLearningAgent:
         self.action_count = action_count
 
         self.rng = np.random.default_rng(seed)
-        self.discretizer = StateDiscretizer()
+        self.discretizer = StateDiscretizer(lane_change_control=lane_change_control)
 
         # Q-table：7维离散状态 + 1维动作
         self.q_table = np.zeros(self.discretizer.get_state_shape() + (self.action_count,), dtype=np.float32)

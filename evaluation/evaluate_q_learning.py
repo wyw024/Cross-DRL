@@ -31,15 +31,18 @@ def main():
         parser.error("--model cannot be combined with --all-seeds")
 
     def load_agent(train_seed):
-        model = args.model or q_table_path(train_seed)
+        models_root = Path(__file__).resolve().parents[1] / "models" / (
+            "q_learning_lane" if args.lane_change else "q_learning")
+        model = args.model or q_table_path(train_seed, models_root=models_root)
         if not model.exists():
             raise FileNotFoundError(f"找不到模型：{model}\n请先运行 python -m training.train_q_learning")
-        agent = QLearningAgent(seed=args.seed)
+        agent = QLearningAgent(seed=args.seed, lane_change_control=args.lane_change,
+                               action_count=15 if args.lane_change else 5)
         agent.load(model)
         agent.epsilon = 0.0      # greedy evaluation; select_action(training=False) also ignores it
         return agent
 
-    run_evaluation_for_seeds(args, "q_learning", load_agent)
+    run_evaluation_for_seeds(args, "q_learning_lane" if args.lane_change else "q_learning", load_agent)
 
 
 if __name__ == "__main__":

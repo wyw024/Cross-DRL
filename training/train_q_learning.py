@@ -34,8 +34,9 @@ def train_one_seed(args, train_seed):
     # Imported here so that --help works without SUMO_HOME.
     from environment.sumo_env import IntersectionEnv
 
-    model_dir = ROOT / "models" / "q_learning" / f"seed_{train_seed}"
-    result_dir = ROOT / "results" / "q_learning" / f"seed_{train_seed}"
+    experiment_name = "q_learning_lane" if args.lane_change else "q_learning"
+    model_dir = ROOT / "models" / experiment_name / f"seed_{train_seed}"
+    result_dir = ROOT / "results" / experiment_name / f"seed_{train_seed}"
     model_dir.mkdir(parents=True, exist_ok=True)
     result_dir.mkdir(parents=True, exist_ok=True)
 
@@ -43,12 +44,16 @@ def train_one_seed(args, train_seed):
                                   args.episodes, args.epsilon_reach)
     agent = QLearningAgent(learning_rate=args.learning_rate, gamma=args.gamma,
                            epsilon=args.epsilon, epsilon_min=args.epsilon_min,
-                           epsilon_decay=decay, seed=train_seed)
+                           epsilon_decay=decay, seed=train_seed,
+                           lane_change_control=args.lane_change,
+                           action_count=15 if args.lane_change else 5)
     sampler = ScenarioSampler(args.density, args.routes, train_seed)
     first_density = args.density if args.density in ("low", "medium", "high", "extreme") else "medium"
     env = IntersectionEnv(render_mode="human" if args.gui else None,
                           max_steps=args.max_steps, traffic_density=first_density,
-                          gui_delay_ms=args.gui_delay)
+                          gui_delay_ms=args.gui_delay,
+                          lane_change_control=args.lane_change,
+                          randomize_ego_spawn=args.lane_change)
     print(f"[q_learning | train seed {train_seed}] density={args.density} "
           f"routes={list(args.routes)} episodes={args.episodes}\n  "
           + describe_schedule(decay, args.epsilon, args.epsilon_min, args.episodes))
@@ -137,6 +142,8 @@ def build_parser():
     parser.add_argument("--epsilon-reach", type=float, default=0.7)
     parser.add_argument("--save-interval", type=int, default=25)
     parser.add_argument("--gui", action="store_true")
+    parser.add_argument("--lane-change", action="store_true",
+                        help="train the 13D goal-conditioned, 15-action lane-change task")
     parser.add_argument("--gui-delay", type=int, default=200)
     return parser
 

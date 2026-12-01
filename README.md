@@ -203,6 +203,25 @@ python main.py --gui --density low --route all --start-red
 
 本次规则控制器在远离红灯停止线时会先接近路口，再在停车距离内制动；这会改变规则基线的行为。若要与旧版规则基线做数值比较，需要重新运行相同配置的评估。
 
+#### 随机起点与安全换道（可选任务）
+
+三个目标出口仍分别固定为 `south_out`、`east_out`、`west_out`；每个回合先指定其中一个，SUMO 路线随之固定，策略不负责在线选出口。新任务会在北侧入口的合法位置（20–80 m）随机生成主车，并随机选择起始车道；背景车继续按概率发车和随机抽取直行/转弯路线。初始信号相位与车流由回合种子控制，可复现。
+
+```powershell
+.\.venv\Scripts\python.exe main.py --gui --route all --density low --start-red --random-spawn --lane-change
+```
+
+`--lane-change` 启用 13 维目标条件状态与 15 个联合动作：0–4 只控制纵向加速度，5–9 在同一加速度下请求向左换道，10–14 请求向右换道。环境先检查相邻车道前后间距，SUMO 再按安全间距规则决定是否执行。换道只在北侧入口道且离停止线至少 30 m 时开放；红灯、前车和碰撞仍按原环境处理。这个演示使用规则控制器，并不能代表 DQN 已学会换道。
+
+新任务的训练与评估需显式使用 `--lane-change`，例如：
+
+```powershell
+python -m training.train_dqn --algorithm dqn --lane-change --density mixed --routes straight left right --episodes 600
+python -m evaluation.evaluate_dqn --algorithm dqn --lane-change --train-seed 42 --route all
+```
+
+Q-learning 和规则基线评估也支持相同开关。新模型与结果放在 `dqn_lane`、`double_dqn_lane`、`q_learning_lane`、`rule_based_lane` 目录；旧的 7 维、5 动作模型仍使用原目录，不能直接用于新任务。评估输出增加换道请求、完成和初筛拒绝次数；`action_0_ratio` 至 `action_4_ratio` 仍只汇总纵向加速度档位。通过出口的判断仍是进入指定出口道路，不代表已驶完整条道路。正式报告应在独立种子和不同密度下汇报通过率、碰撞率、闯红灯率与换道结果。
+
 ### 8.2 交通流统计
 
 ```bash

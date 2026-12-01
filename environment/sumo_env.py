@@ -131,7 +131,9 @@ class IntersectionEnv(gym.Env):
         gui_delay_ms=500,
         gui_quit_on_end=False,
         randomize_signal_phase=True,
-        ego_route="straight"
+        ego_route="straight",
+        lane_change_control=False,
+        randomize_ego_spawn=False,
     ):
         super().__init__()
         # ----------------------------------------------------
@@ -148,6 +150,8 @@ class IntersectionEnv(gym.Env):
         self.gui_delay_ms = int(gui_delay_ms)
         self.gui_quit_on_end = bool(gui_quit_on_end)
         self.randomize_signal_phase = bool(randomize_signal_phase)
+        self.lane_change_control = bool(lane_change_control)
+        self.randomize_ego_spawn = bool(randomize_ego_spawn)
         if traffic_density not in DENSITY_SCALE:
             raise ValueError(
                 f"traffic_density 必须是 {list(DENSITY_SCALE.keys())}"
@@ -161,15 +165,22 @@ class IntersectionEnv(gym.Env):
         # ----------------------------------------------------
         # 动作空间
         # ----------------------------------------------------
-        self.action_space = spaces.Discrete(5)
+        self.action_space = spaces.Discrete(15 if self.lane_change_control else 5)
         # ----------------------------------------------------
         # 状态空间
         # ----------------------------------------------------
+        low = [0, 0, 0, 0, 0, -1, 0]
+        high = [1, 1, 1, 1, 1, 1, 1]
+        if self.lane_change_control:
+            # 目标出口 one-hot、当前车道、左右换道安全标志。
+            low += [0] * 6
+            high += [1] * 6
         self.observation_space = spaces.Box(
-            low=np.array([0, 0, 0, 0, 0, -1, 0], dtype=np.float32),
-            high=np.array([1, 1, 1, 1, 1, 1, 1], dtype=np.float32),
+            low=np.array(low, dtype=np.float32),
+            high=np.array(high, dtype=np.float32),
             dtype=np.float32
         )
+        self.observation_dim = self.observation_space.shape[0]
         # ----------------------------------------------------
         # 仿真状态
         # ----------------------------------------------------
@@ -191,6 +202,8 @@ class IntersectionEnv(gym.Env):
         self.previous_distance = None
         self.previous_acceleration = 0.0
         self.previous_travel_distance = 0.0
+        self.ego_depart_position_m = 0.0
+        self.ego_depart_lane = "best"
 
         # ----------------------------------------------------
         # 背景交通统计
@@ -477,13 +490,34 @@ class IntersectionEnv(gym.Env):
     # ========================================================
     # 10. 状态观测
     # ========================================================
+    def _safe_adjacent_lane(self, direction):
+        """检查同一路段相邻车道的前后间距；SUMO 再作最终安全检查。"""
+        if self._get_ego_road_id() != "north_in" or self._get_remaining_distance() < 30.0:
+            return False
+        lane_index = self.connection.vehicle.getLaneIndex(EGO_ID)
+        target_index = lane_index + direction
+        if not 0 <= target_index < self.connection.edge.getLaneNumber("north_in"):
+            return False
+        target_lane = f"north_in_{target_index}"
+        ego_position = self.connection.vehicle.getLanePosition(EGO_ID)
+        ego_speed = self.connection.vehicle.getSpeed(EGO_ID)
+        for vehicle_id in self.connection.lane.getLastStepVehicleIDs(target_lane):
+            if vehicle_id == EGO_ID:
+                continue
+            gap = self.connection.vehicle.getLanePosition(vehicle_id) - ego_position
+            if gap >= 0 and gap < max(10.0, ego_speed * 1.5):
+                return False
+            if gap < 0 and -gap < max(10.0, self.connection.vehicle.getSpeed(vehicle_id) * 1.5):
+                return False
+        return True
+
     def _observation(self):
         """
-        构建七维 observation。
+        构建 observation：旧模式七维，换道模式十三维。
         顺序必须与 state_discretizer.py 保持一致。
         """
         if EGO_ID not in self.connection.vehicle.getIDList():
-            return np.zeros(7, dtype=np.float32)
+            return np.zeros(self.observation_dim, dtype=np.float32)
         # 当前速度
         speed = self.connection.vehicle.getSpeed(EGO_ID)
         # 剩余距离
@@ -515,6 +549,14 @@ class IntersectionEnv(gym.Env):
         observation[4] = np.clip(observation[4], 0, 1)
         observation[5] = np.clip(observation[5], -1, 1)
         observation[6] = np.clip(observation[6], 0, 1)
+        if self.lane_change_control:
+            goal = [float(self.ego_route == route) for route in ("straight", "left", "right")]
+            lane_index = self.connection.vehicle.getLaneIndex(EGO_ID)
+            lane_value = float(lane_index == 1) if self._get_ego_road_id() == "north_in" else 0.0
+            observation = np.concatenate((observation, np.array(
+                goal + [lane_value, float(self._safe_adjacent_lane(1)),
+                        float(self._safe_adjacent_lane(-1))], dtype=np.float32
+            )))
         return observation
 
     # ========================================================
@@ -668,16 +710,25 @@ class IntersectionEnv(gym.Env):
             print(f"[SUMO INFO] 使用已有主车路线：{self.route_id}")
         # 插入主车
         try:
+            self.ego_depart_position_m = (
+                float(self.np_random.uniform(20.0, 80.0))
+                if self.randomize_ego_spawn else 0.0
+            )
+            self.ego_depart_lane = (
+                str(int(self.np_random.integers(0, 2)))
+                if self.lane_change_control and self.randomize_ego_spawn else "best"
+            )
             self.connection.vehicle.add(
                 vehID=EGO_ID,
                 routeID=self.route_id,
                 typeID=EGO_TYPE_ID,
                 depart="now",
-                departLane="best",
+                departLane=self.ego_depart_lane,
+                departPos=str(self.ego_depart_position_m),
                 departSpeed="0"
             )
-            # 禁止主车自动换道
-            self.connection.vehicle.setLaneChangeMode(EGO_ID, 0)
+            # 禁止自主换道，TraCI 换道请求仍由 SUMO 检查安全间距。
+            self.connection.vehicle.setLaneChangeMode(EGO_ID, 512 if self.lane_change_control else 0)
         except traci.TraCIException as error:
             self._close_sumo()
             raise RuntimeError(
@@ -725,6 +776,10 @@ class IntersectionEnv(gym.Env):
         observation = self._observation()
         info = {
             "ego_route": self.ego_route,
+            "goal_exit_edge": self.exit_edge,
+            "ego_depart_position_m": self.ego_depart_position_m,
+            "ego_depart_lane": self.ego_depart_lane,
+            "lane_change_control": self.lane_change_control,
             "route_id": self.route_id,
             "exit_edge": self.exit_edge,
             "traffic_density": self.traffic_density,
@@ -752,7 +807,7 @@ class IntersectionEnv(gym.Env):
         if not self.action_space.contains(action):
             raise ValueError(f"无效动作：{action}")
         if EGO_ID not in self.connection.vehicle.getIDList():
-            observation = np.zeros(7, dtype=np.float32)
+            observation = np.zeros(self.observation_dim, dtype=np.float32)
             info = {
                 "ego_present": False,
                 "passed_intersection": self.ego_passed_intersection,
@@ -777,7 +832,17 @@ class IntersectionEnv(gym.Env):
         # ----------------------------------------------------
         # 执行动作
         # ----------------------------------------------------
-        requested_acceleration = ACTION_ACCELERATIONS[int(action)]
+        acceleration_action = int(action) % 5
+        lane_request = int(action) // 5 if self.lane_change_control else 0
+        lane_change_requested = lane_request != 0
+        lane_change_allowed = False
+        lane_before = self.connection.vehicle.getLaneIndex(EGO_ID)
+        if lane_change_requested:
+            direction = 1 if lane_request == 1 else -1
+            lane_change_allowed = self._safe_adjacent_lane(direction)
+            if lane_change_allowed:
+                self.connection.vehicle.changeLane(EGO_ID, lane_before + direction, STEP_LENGTH)
+        requested_acceleration = ACTION_ACCELERATIONS[acceleration_action]
         self.connection.vehicle.setAcceleration(
             EGO_ID,
             float(requested_acceleration),
@@ -803,6 +868,10 @@ class IntersectionEnv(gym.Env):
             after_speed = self.connection.vehicle.getSpeed(EGO_ID)
             after_position = self.connection.vehicle.getPosition(EGO_ID)
             after_distance = self._get_remaining_distance()
+        lane_change_completed = bool(
+            ego_present and after_road == "north_in"
+            and self.connection.vehicle.getLaneIndex(EGO_ID) != lane_before
+        )
         # ----------------------------------------------------
         # 实际加速度
         # ----------------------------------------------------
@@ -899,6 +968,13 @@ class IntersectionEnv(gym.Env):
         reward_gap = 0.0
         reward_ttc = 0.0
         reward_terminal = 0.0
+        reward_lane = 0.0
+        if lane_change_requested:
+            reward_lane = -0.05 if lane_change_allowed else -0.3
+            if lane_change_completed:
+                target_lane = 1 if self.ego_route == "left" else 0 if self.ego_route == "right" else None
+                if target_lane is not None and self.connection.vehicle.getLaneIndex(EGO_ID) == target_lane:
+                    reward_lane += 0.5
 
         # 1. 前进奖励
         # 使用归一化进度，保证不同速度下奖励尺度相对稳定
@@ -978,6 +1054,7 @@ class IntersectionEnv(gym.Env):
             + reward_jerk
             + reward_gap
             + reward_ttc
+            + reward_lane
             + reward_terminal
         )
         # ----------------------------------------------------
@@ -990,7 +1067,7 @@ class IntersectionEnv(gym.Env):
         if ego_present:
             observation = self._observation()
         else:
-            observation = np.zeros(7, dtype=np.float32)
+            observation = np.zeros(self.observation_dim, dtype=np.float32)
         # ----------------------------------------------------
         # 获取当前信号灯
         # ----------------------------------------------------
@@ -1005,6 +1082,14 @@ class IntersectionEnv(gym.Env):
         # ----------------------------------------------------
         info = {
             "ego_route": self.ego_route,
+            "goal_exit_edge": self.exit_edge,
+            "ego_depart_position_m": self.ego_depart_position_m,
+            "ego_depart_lane": self.ego_depart_lane,
+            "lane_change_control": self.lane_change_control,
+            "lane_change_requested": lane_change_requested,
+            "lane_change_allowed": lane_change_allowed,
+            "lane_change_completed": lane_change_completed,
+            "reward_lane": reward_lane,
             "route_id": self.route_id,
             "exit_edge": self.exit_edge,
             # 基本信息

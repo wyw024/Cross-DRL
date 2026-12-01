@@ -334,19 +334,35 @@ class RuleBasedAgent:
                 0~4 之间的整数。
         """
         self.action_count += 1
-        state = self._parse_observation(observation, info)
+        obs = np.asarray(observation, dtype=np.float32)
+        lane_mode = obs.shape == (13,)
+        state = self._parse_observation(obs[:7] if lane_mode else obs, info)
         # 优先级 1：前车安全
         leader_action = self._leader_safety_action(state)
         if leader_action is not None:
-            return int(leader_action)
-        # 优先级 2：交通灯控制。信号状态始终由 observation[2] 表示，
-        # 不应由 leader_present（observation[6]）决定是否检查信号灯。
-        signal = state["signal_value"]
-        if signal < 0.25:
-            return int(self._red_light_action(state))
-        if signal < 0.75:
-            return int(self._yellow_light_action(state))
-        return int(self._cruise_action(state))
+            action = int(leader_action)
+        else:
+            # 优先级 2：交通灯控制；不依赖是否存在前车。
+            signal = state["signal_value"]
+            if signal < 0.25:
+                action = int(self._red_light_action(state))
+            elif signal < 0.75:
+                action = int(self._yellow_light_action(state))
+            else:
+                action = int(self._cruise_action(state))
+        if lane_mode:
+            goal = int(np.argmax(obs[7:10]))
+            lane = int(obs[10] >= 0.5)
+            target_lane = 1 if goal == 1 else 0 if goal == 2 else None
+            if target_lane is not None and target_lane != lane:
+                safe = obs[11] if target_lane > lane else obs[12]
+                if safe:
+                    action += 5 if target_lane > lane else 10
+            elif goal == 0 and state["leader_present"] and state["leader_gap_m"] < 12.0:
+                safe = obs[11] if lane == 0 else obs[12]
+                if safe:
+                    action += 5 if lane == 0 else 10
+        return action
 
     # 10. 重置控制器
     def reset(self):
