@@ -256,6 +256,10 @@ class RuleBasedAgent:
         # 已经接近停止线时，优先强制动
         if distance <= self.stop_margin_m:
             return self.ACTION_HARD_BRAKE
+
+        # 车辆若已提前停住，仍应缓慢靠近停止线；SUMO 保留最终的红灯安全约束。
+        if speed < 0.5 and distance > self.stop_margin_m + 1.0:
+            return self.ACTION_SOFT_ACCELERATE
         stopping_distance = self._stopping_distance(speed, self.comfortable_decel_m_s2)
         required_distance = stopping_distance + self.stop_margin_m
         # 红灯距离很远时先接近路口，否则车辆会从起点一直制动，看不到正常的停车过程。
@@ -264,8 +268,8 @@ class RuleBasedAgent:
         # 距离不足以舒适停车，使用强制动
         if distance <= required_distance:
             return self.ACTION_HARD_BRAKE
-        # 距离足够，先轻制动
-        return self.ACTION_SOFT_BRAKE
+        # 尚有足够制动距离时保持速度，避免持续轻制动而提前停住。
+        return self.ACTION_KEEP_SPEED
 
     # 7. 黄灯控制
     def _yellow_light_action(self, state):
