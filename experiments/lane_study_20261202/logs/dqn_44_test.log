@@ -1,0 +1,430 @@
+
+===== dqn_lane | train seed 44 -> D:\class work\Cross-DRL\experiments\lane_study_20261202\testing\dqn\seed_44 =====
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 1/20 seed=1000 outcome=passed reward=52.98 steps=51
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 2/20 seed=1001 outcome=passed reward=50.44 steps=43
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 3/20 seed=1002 outcome=passed reward=47.48 steps=63
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 4/20 seed=1003 outcome=passed reward=55.31 steps=23
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 5/20 seed=1004 outcome=passed reward=57.06 steps=24
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 6/20 seed=1005 outcome=passed reward=50.61 steps=20
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 7/20 seed=1006 outcome=passed reward=50.25 steps=67
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 8/20 seed=1007 outcome=passed reward=52.56 steps=21
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 9/20 seed=1008 outcome=passed reward=50.89 steps=21
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 10/20 seed=1009 outcome=passed reward=55.51 steps=23
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 11/20 seed=1010 outcome=passed reward=53.13 steps=24
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 12/20 seed=1011 outcome=passed reward=50.73 steps=72
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 13/20 seed=1012 outcome=passed reward=49.91 steps=69
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 14/20 seed=1013 outcome=passed reward=61.50 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 15/20 seed=1014 outcome=passed reward=52.65 steps=58
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 16/20 seed=1015 outcome=passed reward=50.84 steps=65
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 17/20 seed=1016 outcome=passed reward=53.66 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 18/20 seed=1017 outcome=passed reward=53.10 steps=19
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 19/20 seed=1018 outcome=passed reward=54.73 steps=44
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|low|straight] episode 20/20 seed=1019 outcome=passed reward=55.61 steps=23
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 1/20 seed=1000 outcome=timeout reward=28.24 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 2/20 seed=1001 outcome=timeout reward=38.92 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 3/20 seed=1002 outcome=timeout reward=28.53 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 4/20 seed=1003 outcome=timeout reward=21.06 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 5/20 seed=1004 outcome=timeout reward=27.61 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 6/20 seed=1005 outcome=timeout reward=24.85 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 7/20 seed=1006 outcome=timeout reward=27.74 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 8/20 seed=1007 outcome=timeout reward=26.96 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 9/20 seed=1008 outcome=timeout reward=16.30 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 10/20 seed=1009 outcome=timeout reward=39.74 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 11/20 seed=1010 outcome=timeout reward=35.43 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 12/20 seed=1011 outcome=timeout reward=28.31 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 13/20 seed=1012 outcome=timeout reward=26.81 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 14/20 seed=1013 outcome=timeout reward=34.53 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 15/20 seed=1014 outcome=timeout reward=29.15 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 16/20 seed=1015 outcome=timeout reward=26.94 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 17/20 seed=1016 outcome=timeout reward=22.38 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 18/20 seed=1017 outcome=timeout reward=27.46 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 19/20 seed=1018 outcome=timeout reward=30.80 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|low|left] episode 20/20 seed=1019 outcome=timeout reward=30.41 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 1/20 seed=1000 outcome=passed reward=57.10 steps=58
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 2/20 seed=1001 outcome=passed reward=61.13 steps=43
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 3/20 seed=1002 outcome=timeout reward=11.50 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 4/20 seed=1003 outcome=passed reward=63.03 steps=21
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 5/20 seed=1004 outcome=passed reward=63.85 steps=22
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 6/20 seed=1005 outcome=passed reward=56.56 steps=18
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 7/20 seed=1006 outcome=passed reward=54.39 steps=65
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 8/20 seed=1007 outcome=passed reward=58.32 steps=19
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 9/20 seed=1008 outcome=passed reward=58.23 steps=20
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 10/20 seed=1009 outcome=passed reward=62.22 steps=21
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 11/20 seed=1010 outcome=passed reward=60.36 steps=22
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 12/20 seed=1011 outcome=passed reward=56.81 steps=69
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 13/20 seed=1012 outcome=passed reward=54.75 steps=67
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 14/20 seed=1013 outcome=timeout reward=18.43 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 15/20 seed=1014 outcome=timeout reward=8.87 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 16/20 seed=1015 outcome=passed reward=54.53 steps=62
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 17/20 seed=1016 outcome=passed reward=61.23 steps=20
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 18/20 seed=1017 outcome=passed reward=56.68 steps=21
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 19/20 seed=1018 outcome=timeout reward=13.32 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|low|right] episode 20/20 seed=1019 outcome=passed reward=61.46 steps=20
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 1/20 seed=1000 outcome=passed reward=55.13 steps=50
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 2/20 seed=1001 outcome=passed reward=51.83 steps=43
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 3/20 seed=1002 outcome=passed reward=38.32 steps=64
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 4/20 seed=1003 outcome=passed reward=55.31 steps=23
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 5/20 seed=1004 outcome=passed reward=56.39 steps=23
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 6/20 seed=1005 outcome=passed reward=50.61 steps=20
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 7/20 seed=1006 outcome=passed reward=51.20 steps=67
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 8/20 seed=1007 outcome=passed reward=52.56 steps=21
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 9/20 seed=1008 outcome=passed reward=50.89 steps=21
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 10/20 seed=1009 outcome=passed reward=54.98 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 11/20 seed=1010 outcome=passed reward=53.13 steps=24
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 12/20 seed=1011 outcome=passed reward=49.56 steps=72
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 13/20 seed=1012 outcome=passed reward=49.91 steps=69
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 14/20 seed=1013 outcome=passed reward=61.50 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 15/20 seed=1014 outcome=passed reward=52.65 steps=58
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 16/20 seed=1015 outcome=passed reward=46.95 steps=66
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 17/20 seed=1016 outcome=passed reward=53.66 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 18/20 seed=1017 outcome=passed reward=54.45 steps=20
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 19/20 seed=1018 outcome=passed reward=54.67 steps=44
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|medium|straight] episode 20/20 seed=1019 outcome=passed reward=55.61 steps=23
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 1/20 seed=1000 outcome=timeout reward=6.91 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 2/20 seed=1001 outcome=timeout reward=11.38 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 3/20 seed=1002 outcome=timeout reward=4.21 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 4/20 seed=1003 outcome=timeout reward=7.14 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 5/20 seed=1004 outcome=timeout reward=3.87 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 6/20 seed=1005 outcome=timeout reward=18.03 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 7/20 seed=1006 outcome=timeout reward=7.65 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 8/20 seed=1007 outcome=timeout reward=7.25 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 9/20 seed=1008 outcome=timeout reward=1.14 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 10/20 seed=1009 outcome=timeout reward=8.41 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 11/20 seed=1010 outcome=timeout reward=13.95 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 12/20 seed=1011 outcome=timeout reward=7.84 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 13/20 seed=1012 outcome=timeout reward=3.86 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 14/20 seed=1013 outcome=timeout reward=10.81 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 15/20 seed=1014 outcome=timeout reward=6.82 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 16/20 seed=1015 outcome=timeout reward=7.27 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 17/20 seed=1016 outcome=timeout reward=9.35 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 18/20 seed=1017 outcome=timeout reward=2.53 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 19/20 seed=1018 outcome=timeout reward=6.30 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|medium|left] episode 20/20 seed=1019 outcome=timeout reward=11.96 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 1/20 seed=1000 outcome=passed reward=57.31 steps=61
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 2/20 seed=1001 outcome=timeout reward=10.42 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 3/20 seed=1002 outcome=passed reward=57.87 steps=61
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 4/20 seed=1003 outcome=passed reward=63.03 steps=21
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 5/20 seed=1004 outcome=passed reward=63.77 steps=22
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 6/20 seed=1005 outcome=passed reward=56.56 steps=18
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 7/20 seed=1006 outcome=passed reward=54.39 steps=65
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 8/20 seed=1007 outcome=passed reward=58.32 steps=19
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 9/20 seed=1008 outcome=passed reward=57.53 steps=20
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 10/20 seed=1009 outcome=passed reward=61.41 steps=21
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 11/20 seed=1010 outcome=passed reward=60.36 steps=22
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 12/20 seed=1011 outcome=passed reward=56.81 steps=69
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 13/20 seed=1012 outcome=passed reward=54.11 steps=67
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 14/20 seed=1013 outcome=timeout reward=18.43 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 15/20 seed=1014 outcome=timeout reward=8.07 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 16/20 seed=1015 outcome=passed reward=54.26 steps=62
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 17/20 seed=1016 outcome=passed reward=61.23 steps=20
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 18/20 seed=1017 outcome=timeout reward=9.55 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 19/20 seed=1018 outcome=passed reward=57.68 steps=48
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|medium|right] episode 20/20 seed=1019 outcome=passed reward=61.46 steps=20
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 1/20 seed=1000 outcome=passed reward=54.41 steps=50
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 2/20 seed=1001 outcome=passed reward=50.05 steps=43
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 3/20 seed=1002 outcome=passed reward=38.46 steps=64
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 4/20 seed=1003 outcome=passed reward=55.31 steps=23
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 5/20 seed=1004 outcome=passed reward=56.39 steps=23
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 6/20 seed=1005 outcome=passed reward=50.61 steps=20
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 7/20 seed=1006 outcome=passed reward=50.10 steps=67
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 8/20 seed=1007 outcome=passed reward=52.56 steps=21
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 9/20 seed=1008 outcome=passed reward=50.89 steps=21
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 10/20 seed=1009 outcome=passed reward=54.98 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 11/20 seed=1010 outcome=passed reward=53.13 steps=24
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 12/20 seed=1011 outcome=passed reward=51.71 steps=71
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 13/20 seed=1012 outcome=passed reward=49.61 steps=69
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 14/20 seed=1013 outcome=passed reward=61.50 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 15/20 seed=1014 outcome=passed reward=52.65 steps=58
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 16/20 seed=1015 outcome=passed reward=47.01 steps=66
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 17/20 seed=1016 outcome=passed reward=53.66 steps=22
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 18/20 seed=1017 outcome=passed reward=54.45 steps=20
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 19/20 seed=1018 outcome=passed reward=54.89 steps=44
+[SUMO INFO] 使用已有主车路线：n_s
+[dqn_lane|high|straight] episode 20/20 seed=1019 outcome=passed reward=55.61 steps=23
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 1/20 seed=1000 outcome=timeout reward=-0.98 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 2/20 seed=1001 outcome=timeout reward=2.74 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 3/20 seed=1002 outcome=timeout reward=-2.77 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 4/20 seed=1003 outcome=timeout reward=-4.82 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 5/20 seed=1004 outcome=timeout reward=-3.99 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 6/20 seed=1005 outcome=timeout reward=2.16 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 7/20 seed=1006 outcome=timeout reward=-2.14 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 8/20 seed=1007 outcome=timeout reward=-1.32 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 9/20 seed=1008 outcome=timeout reward=-11.99 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 10/20 seed=1009 outcome=timeout reward=1.06 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 11/20 seed=1010 outcome=timeout reward=3.63 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 12/20 seed=1011 outcome=timeout reward=1.87 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 13/20 seed=1012 outcome=timeout reward=-2.16 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 14/20 seed=1013 outcome=timeout reward=0.87 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 15/20 seed=1014 outcome=timeout reward=-0.37 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 16/20 seed=1015 outcome=timeout reward=-4.15 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 17/20 seed=1016 outcome=timeout reward=-1.46 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 18/20 seed=1017 outcome=timeout reward=-7.36 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 19/20 seed=1018 outcome=timeout reward=-0.12 steps=300
+[SUMO INFO] 使用已有主车路线：n_e
+[dqn_lane|high|left] episode 20/20 seed=1019 outcome=timeout reward=1.99 steps=300
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 1/20 seed=1000 outcome=passed reward=57.05 steps=54
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 2/20 seed=1001 outcome=passed reward=59.36 steps=44
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 3/20 seed=1002 outcome=passed reward=57.29 steps=59
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 4/20 seed=1003 outcome=passed reward=63.03 steps=21
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 5/20 seed=1004 outcome=passed reward=63.77 steps=22
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 6/20 seed=1005 outcome=passed reward=56.56 steps=18
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 7/20 seed=1006 outcome=passed reward=53.37 steps=63
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 8/20 seed=1007 outcome=passed reward=58.32 steps=19
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 9/20 seed=1008 outcome=passed reward=57.53 steps=20
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 10/20 seed=1009 outcome=passed reward=61.41 steps=21
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 11/20 seed=1010 outcome=passed reward=60.36 steps=22
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 12/20 seed=1011 outcome=passed reward=56.17 steps=69
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 13/20 seed=1012 outcome=passed reward=54.11 steps=67
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 14/20 seed=1013 outcome=passed reward=60.51 steps=36
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 15/20 seed=1014 outcome=passed reward=57.19 steps=62
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 16/20 seed=1015 outcome=passed reward=54.11 steps=63
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 17/20 seed=1016 outcome=passed reward=61.23 steps=20
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 18/20 seed=1017 outcome=passed reward=57.37 steps=20
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 19/20 seed=1018 outcome=passed reward=56.23 steps=68
+[SUMO INFO] 使用已有主车路线：n_w
+[dqn_lane|high|right] episode 20/20 seed=1019 outcome=passed reward=61.46 steps=20
+
+==============================================================================
+[dqn_lane] density=low route=straight episodes=20
+  平均奖励 52.95 ± 3.12    平均步数 38.7
+  安全通过率 100.0% (95%CI 83.9%~100.0%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 0.0%    传送率 0.0%
+  平均通过用时 38.70 s (20 回合)    平均速度 7.15 m/s
+  停车步数 13.7    急刹步数 1.2    最小前车间距 0.00 m
+  平均换道请求 20.9    完成 3.0    初筛拒绝 17.9
+[dqn_lane] density=low route=left episodes=20
+  平均奖励 28.61 ± 5.59    平均步数 300.0
+  安全通过率 0.0% (95%CI 0.0%~16.1%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 100.0%    传送率 0.0%
+  平均通过用时 n/a s (0 回合)    平均速度 0.32 m/s
+  停车步数 218.3    急刹步数 0.4    最小前车间距 1.39 m
+  平均换道请求 183.0    完成 159.6    初筛拒绝 0.3
+[dqn_lane] density=low route=right episodes=20
+  平均奖励 49.64 ± 19.05    平均步数 88.4
+  安全通过率 80.0% (95%CI 58.4%~91.9%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 20.0%    传送率 0.0%
+  平均通过用时 35.50 s (16 回合)    平均速度 6.05 m/s
+  停车步数 64.2    急刹步数 2.4    最小前车间距 0.10 m
+  平均换道请求 16.6    完成 13.8    初筛拒绝 2.5
+[dqn_lane] density=medium route=straight episodes=20
+  平均奖励 52.46 ± 4.54    平均步数 38.7
+  安全通过率 100.0% (95%CI 83.9%~100.0%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 0.0%    传送率 0.0%
+  平均通过用时 38.70 s (20 回合)    平均速度 7.17 m/s
+  停车步数 13.5    急刹步数 1.4    最小前车间距 0.00 m
+  平均换道请求 20.0    完成 2.5    初筛拒绝 17.4
+[dqn_lane] density=medium route=left episodes=20
+  平均奖励 7.83 ± 4.01    平均步数 300.0
+  安全通过率 0.0% (95%CI 0.0%~16.1%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 100.0%    传送率 0.0%
+  平均通过用时 n/a s (0 回合)    平均速度 0.21 m/s
+  停车步数 247.1    急刹步数 0.7    最小前车间距 2.77 m
+  平均换道请求 106.5    完成 79.9    初筛拒绝 0.5
+[dqn_lane] density=medium route=right episodes=20
+  平均奖励 49.13 ± 19.52    平均步数 90.8
+  安全通过率 80.0% (95%CI 58.4%~91.9%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 20.0%    传送率 0.0%
+  平均通过用时 38.50 s (16 回合)    平均速度 5.73 m/s
+  停车步数 66.2    急刹步数 2.4    最小前车间距 0.08 m
+  平均换道请求 16.2    完成 12.8    初筛拒绝 2.4
+[dqn_lane] density=high route=straight episodes=20
+  平均奖励 52.40 ± 4.52    平均步数 38.6
+  安全通过率 100.0% (95%CI 83.9%~100.0%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 0.0%    传送率 0.0%
+  平均通过用时 38.65 s (20 回合)    平均速度 7.17 m/s
+  停车步数 13.3    急刹步数 1.4    最小前车间距 0.00 m
+  平均换道请求 20.1    完成 2.5    初筛拒绝 17.2
+[dqn_lane] density=high route=left episodes=20
+  平均奖励 -1.47 ± 3.76    平均步数 300.0
+  安全通过率 0.0% (95%CI 0.0%~16.1%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 100.0%    传送率 0.0%
+  平均通过用时 n/a s (0 回合)    平均速度 0.14 m/s
+  停车步数 264.1    急刹步数 0.2    最小前车间距 0.04 m
+  平均换道请求 67.8    完成 46.6    初筛拒绝 0.6
+[dqn_lane] density=high route=right episodes=20
+  平均奖励 58.32 ± 2.97    平均步数 39.4
+  安全通过率 100.0% (95%CI 83.9%~100.0%)
+  碰撞率 0.0%    闯红灯率 0.0%    超时率 0.0%    传送率 0.0%
+  平均通过用时 39.40 s (20 回合)    平均速度 6.75 m/s
+  停车步数 14.4    急刹步数 2.4    最小前车间距 1.00 m
+  平均换道请求 15.8    完成 12.6    初筛拒绝 1.9
+==============================================================================
+逐回合结果：D:\class work\Cross-DRL\experiments\lane_study_20261202\testing\dqn\seed_44\evaluation_episodes.csv
+汇总结果：  D:\class work\Cross-DRL\experiments\lane_study_20261202\testing\dqn\seed_44\evaluation_summary.csv

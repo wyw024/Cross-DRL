@@ -1,0 +1,223 @@
+[double_dqn | train seed 44] density=mixed routes=['straight', 'left', 'right'] episodes=200
+  epsilon 1 -> 0.05 (decay 0.97883/episode, reaches the floor at episode 141)
+[SUMO INFO] 使用已有主车路线：n_s
+double_dqn seed 44 episode 1/200 [medium/straight]: reward=36.26, steps=73, epsilon=0.979
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 10/200 [medium/left]: reward=-34.62, steps=300, epsilon=0.807
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 20/200 [high/left]: reward=54.53, steps=28, epsilon=0.652
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 30/200 [low/left]: reward=-19.38, steps=300, epsilon=0.526
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+double_dqn seed 44 episode 40/200 [high/right]: reward=52.21, steps=24, epsilon=0.425
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+double_dqn seed 44 episode 50/200 [medium/right]: reward=-17.01, steps=300, epsilon=0.343
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+double_dqn seed 44 episode 60/200 [high/right]: reward=51.97, steps=56, epsilon=0.277
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+double_dqn seed 44 episode 70/200 [high/right]: reward=47.94, steps=65, epsilon=0.224
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 80/200 [medium/left]: reward=-2.96, steps=300, epsilon=0.181
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 90/200 [low/left]: reward=5.52, steps=300, epsilon=0.146
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 100/200 [medium/left]: reward=2.52, steps=300, epsilon=0.118
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 110/200 [low/left]: reward=6.60, steps=300, epsilon=0.095
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+double_dqn seed 44 episode 120/200 [medium/right]: reward=46.72, steps=42, epsilon=0.077
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+double_dqn seed 44 episode 130/200 [low/straight]: reward=59.99, steps=21, epsilon=0.062
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+double_dqn seed 44 episode 140/200 [low/straight]: reward=61.50, steps=35, epsilon=0.050
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+double_dqn seed 44 episode 150/200 [low/straight]: reward=59.21, steps=28, epsilon=0.050
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+double_dqn seed 44 episode 160/200 [high/right]: reward=57.45, steps=60, epsilon=0.050
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 170/200 [high/left]: reward=57.78, steps=36, epsilon=0.050
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+double_dqn seed 44 episode 180/200 [high/straight]: reward=57.37, steps=23, epsilon=0.050
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+double_dqn seed 44 episode 190/200 [low/left]: reward=55.59, steps=42, epsilon=0.050
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+double_dqn seed 44 episode 200/200 [low/straight]: reward=58.71, steps=20, epsilon=0.050

@@ -1,0 +1,33 @@
+
+===== double_dqn_lane | train seed 43 -> D:\class work\Cross-DRL\experiments\lane_study_20261202\testing\double_dqn\seed_43 =====
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 1/20 seed=1000 outcome=passed reward=56.37 steps=54
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 2/20 seed=1001 outcome=passed reward=61.89 steps=45
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 3/20 seed=1002 outcome=passed reward=57.59 steps=66
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 4/20 seed=1003 outcome=passed reward=40.49 steps=90
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 5/20 seed=1004 outcome=passed reward=27.90 steps=105
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 6/20 seed=1005 outcome=passed reward=51.69 steps=93
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 7/20 seed=1006 outcome=passed reward=55.53 steps=70
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 8/20 seed=1007 outcome=passed reward=52.65 steps=94
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 9/20 seed=1008 outcome=passed reward=24.90 steps=86
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 10/20 seed=1009 outcome=passed reward=41.06 steps=185
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 11/20 seed=1010 outcome=passed reward=54.98 steps=89
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 12/20 seed=1011 outcome=passed reward=55.67 steps=75
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 13/20 seed=1012 outcome=timeout reward=9.25 steps=300
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 14/20 seed=1013 outcome=passed reward=61.83 steps=24
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 15/20 seed=1014 outcome=passed reward=56.17 steps=61
+[SUMO INFO] 使用已有主车路线：n_s

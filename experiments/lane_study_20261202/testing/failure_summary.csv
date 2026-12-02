@@ -1,0 +1,4 @@
+﻿method,outcome,count
+double_dqn,timeout,205
+dqn,timeout,224
+q_learning,timeout,180

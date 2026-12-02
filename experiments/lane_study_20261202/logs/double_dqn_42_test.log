@@ -1,0 +1,45 @@
+
+===== double_dqn_lane | train seed 42 -> D:\class work\Cross-DRL\experiments\lane_study_20261202\testing\double_dqn\seed_42 =====
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 1/20 seed=1000 outcome=passed reward=51.60 steps=51
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 2/20 seed=1001 outcome=passed reward=58.85 steps=46
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 3/20 seed=1002 outcome=passed reward=55.65 steps=60
+[SUMO INFO] 使用已有主车路线：n_s
+[double_dqn_lane|low|straight] episode 4/20 seed=1003 outcome=passed reward=56.97 steps=21
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "D:\miniconda3\envs\rl-basics\lib\runpy.py", line 227, in run_module
+    return _run_code(code, {}, init_globals, run_name, mod_spec)
+  File "D:\miniconda3\envs\rl-basics\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "D:\class work\Cross-DRL\experiments\lane_study_20261202\source\evaluation\evaluate_dqn.py", line 58, in <module>
+    main()
+  File "D:\class work\Cross-DRL\experiments\lane_study_20261202\source\evaluation\evaluate_dqn.py", line 54, in main
+    run_evaluation_for_seeds(args, args.algorithm + ("_lane" if args.lane_change else ""), load_agent)
+  File "D:\class work\Cross-DRL\experiments\lane_study_20261202\source\evaluation\common.py", line 417, in run_evaluation_for_seeds
+    run_evaluation(agent, algorithm, args, output_dir=out)
+  File "D:\class work\Cross-DRL\experiments\lane_study_20261202\source\evaluation\common.py", line 374, in run_evaluation
+    record = run_episode(env, agent, algorithm, density, route,
+  File "D:\class work\Cross-DRL\experiments\lane_study_20261202\source\evaluation\common.py", line 161, in run_episode
+    observation, info = env.reset(seed=seed, options={"density": density, "ego_route": route})
+  File "D:\class work\Cross-DRL\experiments\lane_study_20261202\source\environment\sumo_env.py", line 676, in reset
+    self._start_sumo(self.sumo_seed)
+  File "D:\class work\Cross-DRL\experiments\lane_study_20261202\source\environment\sumo_env.py", line 262, in _start_sumo
+    traci.start(command, label="intersection_env")
+  File "D:\class work\Cross-DRL\.venv\Lib\site-packages\traci\main.py", line 147, in start
+    result = init(sumoPort, numRetries, "localhost", label, sumoProcess, doSwitch, traceFile, traceGetters)
+  File "D:\class work\Cross-DRL\.venv\Lib\site-packages\traci\main.py", line 119, in init
+    return con.getVersion()
+  File "D:\class work\Cross-DRL\.venv\Lib\site-packages\traci\connection.py", line 383, in getVersion
+    result = self._sendCmd(command, None, None)
+  File "D:\class work\Cross-DRL\.venv\Lib\site-packages\traci\connection.py", line 232, in _sendCmd
+    return self._sendExact()
+  File "D:\class work\Cross-DRL\.venv\Lib\site-packages\traci\connection.py", line 139, in _sendExact
+    prefix = result.read("!BBB")
+  File "D:\class work\Cross-DRL\.venv\Lib\site-packages\traci\storage.py", line 38, in read
+    return struct.unpack(format, self._content[oldPos:self._pos])
+struct.error: unpack requires a buffer of 3 bytes
+Error: tcpip::Socket::accept() Unable to create listening socket: Address already in use
+Quitting (on error).

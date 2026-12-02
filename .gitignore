@@ -8,3 +8,12 @@ results/logs/*
 results/figures/*
 results/csv/*
 !results/**/.gitkeep
+
+# Published lane-study artifacts
+!models/q_learning_lane/
+!results/*_lane/
+experiments/**/video_deps/
+experiments/**/videos/
+experiments/**/record_qlearning_demos.py
+experiments/**/source/models/
+experiments/**/source/results/

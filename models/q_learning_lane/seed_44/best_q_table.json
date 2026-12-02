@@ -1,0 +1,23 @@
+{
+    "algorithm": "Q-learning",
+    "learning_rate": 0.1,
+    "gamma": 0.99,
+    "epsilon": 0.11274744719285056,
+    "epsilon_min": 0.05,
+    "epsilon_decay": 0.9788292271551312,
+    "action_count": 15,
+    "state_shape": [
+        5,
+        6,
+        3,
+        5,
+        5,
+        5,
+        2,
+        3,
+        2,
+        2,
+        2
+    ],
+    "update_count": 15970
+}

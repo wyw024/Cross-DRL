@@ -1,0 +1,63 @@
+{
+  "models": [
+    {
+      "algorithm": "q_learning",
+      "seed": 42,
+      "path": "models\\q_learning_lane\\seed_42\\q_table.npz",
+      "sha256": "784983284eb2246a9638ff0005d7cc430d18bac0d3ef69f7f2e8c2e769d51d40"
+    },
+    {
+      "algorithm": "q_learning",
+      "seed": 43,
+      "path": "models\\q_learning_lane\\seed_43\\q_table.npz",
+      "sha256": "1b998df3fd50a19131b202cbde7b5b4ce45ab0ca017dddb09017481e17fd8f70"
+    },
+    {
+      "algorithm": "q_learning",
+      "seed": 44,
+      "path": "models\\q_learning_lane\\seed_44\\q_table.npz",
+      "sha256": "338a68f97dc72ccb48b114895cea6a8bdcb3669b799aa11eb13a3d4497ab4006"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 42,
+      "path": "results\\dqn_lane\\seed_42\\checkpoint.pt",
+      "sha256": "feaaeccf5acff9941f2d2bbca4285449b58cc40c2891864a7524bdeffc883bd6"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 43,
+      "path": "results\\dqn_lane\\seed_43\\checkpoint.pt",
+      "sha256": "b04b1277d22b17b8eef7494855f1e128f721a7bcd39cb853ae3bc33478ad49d5"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 44,
+      "path": "results\\dqn_lane\\seed_44\\checkpoint.pt",
+      "sha256": "8e9fca953e53866704b2ea3de3a7cf2d999f4e87facbba782f45aa77794c0d33"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 42,
+      "path": "results\\double_dqn_lane\\seed_42\\checkpoint.pt",
+      "sha256": "d9c44e2db3be18a1153eca7d3909f2f26fa53ed3adf5c154f7dc4f9b63b814ba"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 43,
+      "path": "results\\double_dqn_lane\\seed_43\\checkpoint.pt",
+      "sha256": "07377bc540c9b1a30faf58b966a1c1301dd67544a4c7fe0a3d6dbe43e65033ed"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 44,
+      "path": "results\\double_dqn_lane\\seed_44\\checkpoint.pt",
+      "sha256": "7e938d8022e7aee1478bdbb5ea2fe96e203edd3fdd790054cea745f5d8040304"
+    }
+  ],
+  "model_loads_passed": 9,
+  "unit_tests_passed": 19,
+  "evaluation_rows": 1800,
+  "failure_rows": 609,
+  "promotion": "Updated repository lane-mode paths; no additional training"
+}

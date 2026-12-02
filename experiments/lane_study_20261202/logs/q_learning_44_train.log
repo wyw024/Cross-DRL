@@ -1,0 +1,260 @@
+[q_learning | train seed 44] density=mixed routes=['straight', 'left', 'right'] episodes=200
+  epsilon 1 -> 0.05 (decay 0.97883/episode, reaches the floor at episode 141)
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.json
+Seed 44 Episode    1/200 [medium/straight] | Reward:    36.26 | Steps:  73 | Epsilon: 0.9788 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.json
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.json
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode   10/200 [medium/left] | Reward:    33.08 | Steps: 147 | Epsilon: 0.8074 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode   20/200 [high/left] | Reward:   -29.00 | Steps: 300 | Epsilon: 0.6518 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode   30/200 [low/left] | Reward:    22.99 | Steps:  98 | Epsilon: 0.5263 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+Seed 44 Episode   40/200 [high/right] | Reward:   -18.68 | Steps: 300 | Epsilon: 0.4249 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+Seed 44 Episode   50/200 [medium/right] | Reward:    -8.78 | Steps: 300 | Epsilon: 0.3430 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.json
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.json
+[SUMO INFO] 使用已有主车路线：n_w
+Seed 44 Episode   60/200 [high/right] | Reward:    54.45 | Steps:  46 | Epsilon: 0.2770 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+Seed 44 Episode   70/200 [high/right] | Reward:    28.79 | Steps:  71 | Epsilon: 0.2236 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode   80/200 [medium/left] | Reward:    -8.36 | Steps: 300 | Epsilon: 0.1805 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode   90/200 [low/left] | Reward:    -3.72 | Steps: 300 | Epsilon: 0.1458 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.json
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+Seed 44 Episode  100/200 [medium/left] | Reward:    52.59 | Steps:  42 | Epsilon: 0.1177 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\best_q_table.json
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode  110/200 [low/left] | Reward:    -8.35 | Steps: 300 | Epsilon: 0.0950 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+Seed 44 Episode  120/200 [medium/right] | Reward:    -6.29 | Steps: 300 | Epsilon: 0.0767 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+Seed 44 Episode  130/200 [low/straight] | Reward:    58.63 | Steps:  24 | Epsilon: 0.0619 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+Seed 44 Episode  140/200 [low/straight] | Reward:    60.51 | Steps:  24 | Epsilon: 0.0500 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+Seed 44 Episode  150/200 [low/straight] | Reward:    56.68 | Steps:  29 | Epsilon: 0.0500 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+Seed 44 Episode  160/200 [high/right] | Reward:     4.41 | Steps: 300 | Epsilon: 0.0500 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode  170/200 [high/left] | Reward:   -12.42 | Steps: 300 | Epsilon: 0.0500 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+Seed 44 Episode  180/200 [high/straight] | Reward:    53.39 | Steps:  26 | Epsilon: 0.0500 | Passed: True | Collision: False
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+Seed 44 Episode  190/200 [low/left] | Reward:    -5.31 | Steps: 300 | Epsilon: 0.0500 | Passed: False | Collision: False
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_e
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+[SUMO INFO] 使用已有主车路线：n_w
+[SUMO INFO] 使用已有主车路线：n_s
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+Seed 44 Episode  200/200 [low/straight] | Reward:    56.22 | Steps:  30 | Epsilon: 0.0500 | Passed: True | Collision: False
+Q-table已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+模型参数已保存：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.json
+
+训练结束（种子 44）
+训练记录：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\results\q_learning_lane\seed_44\training_log.csv
+最终模型：D:\class work\Cross-DRL\experiments\lane_study_20261202\source\models\q_learning_lane\seed_44\q_table.npz
+最高单回合奖励：61.61
