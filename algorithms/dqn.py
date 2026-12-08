@@ -10,7 +10,7 @@ from algorithms.replay_buffer import ReplayBuffer
 
 
 class DQNAgent:
-    def __init__(self, observation_dim=7, action_count=5, hidden_size=64,
+    def __init__(self, observation_dim=16, action_count=15, hidden_size=64,
                  learning_rate=1e-3, gamma=0.99, epsilon=1.0,
                  epsilon_min=0.05, epsilon_decay=0.995, buffer_capacity=20_000,
                  batch_size=64, target_update_interval=200, seed=42,
@@ -48,21 +48,29 @@ class DQNAgent:
 
     def select_action(self, observation, info=None, training=False):
         obs = self._observation(observation)
+        mask = info.get("action_mask") if isinstance(info, dict) else None
         if training and self.rng.random() < self.epsilon:
-            return int(self.rng.integers(self.action_count))
+            if mask is None:
+                return int(self.rng.integers(self.action_count))
+            return int(self.rng.choice(np.flatnonzero(mask)))
         with torch.no_grad():
             values = self.online(torch.as_tensor(obs, device=self.device).unsqueeze(0))
+            if mask is not None:
+                valid = torch.as_tensor(np.asarray(mask, dtype=bool), device=self.device)
+                values = values.masked_fill(~valid.unsqueeze(0), float("-inf"))
             return int(values.argmax(dim=1).item())
 
     def learn(self, observation, action, reward, next_observation,
-              terminated, truncated=False):
+              terminated, truncated=False, next_mask=None):
         if not 0 <= int(action) < self.action_count:
             raise ValueError("invalid action")
         self.buffer.add(self._observation(observation), action, reward,
-                        self._observation(next_observation), terminated)
+                        self._observation(next_observation), terminated, next_mask)
         if len(self.buffer) < self.batch_size:
             return None
-        obs, actions, rewards, next_obs, terminals = self.buffer.sample(self.batch_size)
+        obs, actions, rewards, next_obs, terminals, masks = self.buffer.sample(
+            self.batch_size, action_count=self.action_count)
+        invalid = ~torch.as_tensor(masks, device=self.device)
         obs = torch.as_tensor(obs, device=self.device)
         actions = torch.as_tensor(actions, device=self.device)
         rewards = torch.as_tensor(rewards, device=self.device)
@@ -71,10 +79,12 @@ class DQNAgent:
         chosen_q = self.online(obs).gather(1, actions.unsqueeze(1)).squeeze(1)
         with torch.no_grad():
             if self.double_dqn:
-                next_actions = self.online(next_obs).argmax(dim=1, keepdim=True)
+                next_actions = self.online(next_obs).masked_fill(
+                    invalid, float("-inf")).argmax(dim=1, keepdim=True)
                 next_q = self.target(next_obs).gather(1, next_actions).squeeze(1)
             else:
-                next_q = self.target(next_obs).max(dim=1).values
+                next_q = self.target(next_obs).masked_fill(
+                    invalid, float("-inf")).max(dim=1).values
             targets = rewards + self.gamma * (1.0 - terminals) * next_q
         loss = nn.functional.smooth_l1_loss(chosen_q, targets)
         self.optimizer.zero_grad()

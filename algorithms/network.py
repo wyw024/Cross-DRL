@@ -5,7 +5,7 @@ from torch import nn
 
 
 class QNetwork(nn.Module):
-    def __init__(self, observation_dim=7, action_count=5, hidden_size=64):
+    def __init__(self, observation_dim=16, action_count=15, hidden_size=64):
         super().__init__()
         self.layers = nn.Sequential(
             nn.Linear(observation_dim, hidden_size), nn.ReLU(),

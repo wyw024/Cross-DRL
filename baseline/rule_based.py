@@ -339,7 +339,7 @@ class RuleBasedAgent:
         """
         self.action_count += 1
         obs = np.asarray(observation, dtype=np.float32)
-        lane_mode = obs.shape == (13,)
+        lane_mode = obs.shape in ((13,), (16,))
         state = self._parse_observation(obs[:7] if lane_mode else obs, info)
         # 优先级 1：前车安全
         leader_action = self._leader_safety_action(state)

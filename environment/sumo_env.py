@@ -104,6 +104,19 @@ ACTION_ACCELERATIONS = {
     3: 1.0,
     4: 2.0
 }
+# ---- 换道任务参数 ----
+LANE_DEADLINE_M = 30.0          # 距停止线不足该距离时禁止换道
+LANE_POTENTIAL = 3.0            # 位于目标车道的势能
+LANE_GAMMA = 0.99               # 必须与训练使用的折扣因子一致
+LANE_COOLDOWN_STEPS = 3         # 换道完成后的冷却步数
+MISSED_LANE_PENALTY = 50.0      # 到换道截止点仍在错误车道
+TIMEOUT_PENALTY = 30.0          # 回合超时
+STALL_PENALTY = 0.2             # 无正当理由停车且未请求加速
+STALL_SPEED_M_S = 0.5
+STALL_QUEUE_GAP_M = 10.0
+STALL_STOPLINE_M = 15.0
+TARGET_LANE = {"left": 1, "right": 0}     # 直行两条车道均可
+
 # 信号灯相位持续时间
 # 必须与 network.net.xml 中的 tlLogic 一致
 SIGNAL_PHASE_DURATIONS = [42, 3, 42, 3]
@@ -132,8 +145,6 @@ class IntersectionEnv(gym.Env):
         gui_quit_on_end=False,
         randomize_signal_phase=True,
         ego_route="straight",
-        lane_change_control=False,
-        randomize_ego_spawn=False,
     ):
         super().__init__()
         # ----------------------------------------------------
@@ -150,8 +161,8 @@ class IntersectionEnv(gym.Env):
         self.gui_delay_ms = int(gui_delay_ms)
         self.gui_quit_on_end = bool(gui_quit_on_end)
         self.randomize_signal_phase = bool(randomize_signal_phase)
-        self.lane_change_control = bool(lane_change_control)
-        self.randomize_ego_spawn = bool(randomize_ego_spawn)
+        self.lane_cooldown = 0
+        self.lane_potential = 0.0
         if traffic_density not in DENSITY_SCALE:
             raise ValueError(
                 f"traffic_density 必须是 {list(DENSITY_SCALE.keys())}"
@@ -165,16 +176,14 @@ class IntersectionEnv(gym.Env):
         # ----------------------------------------------------
         # 动作空间
         # ----------------------------------------------------
-        self.action_space = spaces.Discrete(15 if self.lane_change_control else 5)
+        self.action_space = spaces.Discrete(15)
         # ----------------------------------------------------
         # 状态空间
         # ----------------------------------------------------
-        low = [0, 0, 0, 0, 0, -1, 0]
-        high = [1, 1, 1, 1, 1, 1, 1]
-        if self.lane_change_control:
-            # 目标出口 one-hot、当前车道、左右换道安全标志。
-            low += [0] * 6
-            high += [1] * 6
+        # 7 维车辆/信号状态 + 目标出口 one-hot、当前车道、左右换道安全标志
+        # + 需要换道方向、距换道截止点余量、当前相位剩余时间，共 16 维
+        low = [0, 0, 0, 0, 0, -1, 0] + [0] * 6 + [-1, 0, 0]
+        high = [1, 1, 1, 1, 1, 1, 1] + [1] * 6 + [1, 1, 1]
         self.observation_space = spaces.Box(
             low=np.array(low, dtype=np.float32),
             high=np.array(high, dtype=np.float32),
@@ -492,7 +501,7 @@ class IntersectionEnv(gym.Env):
     # ========================================================
     def _safe_adjacent_lane(self, direction):
         """检查同一路段相邻车道的前后间距；SUMO 再作最终安全检查。"""
-        if self._get_ego_road_id() != "north_in" or self._get_remaining_distance() < 30.0:
+        if self._get_ego_road_id() != "north_in" or self._get_remaining_distance() < LANE_DEADLINE_M:
             return False
         lane_index = self.connection.vehicle.getLaneIndex(EGO_ID)
         target_index = lane_index + direction
@@ -510,6 +519,36 @@ class IntersectionEnv(gym.Env):
             if gap < 0 and -gap < max(10.0, self.connection.vehicle.getSpeed(vehicle_id) * 1.5):
                 return False
         return True
+
+    def _action_mask(self):
+        """合法动作掩码（长度 15）。"""
+        mask = np.zeros(15, dtype=bool)
+        mask[0:5] = True
+        if self.lane_cooldown == 0 and EGO_ID in self.connection.vehicle.getIDList():
+            mask[5:10] = self._safe_adjacent_lane(1)
+            mask[10:15] = self._safe_adjacent_lane(-1)
+        return mask
+
+    def _current_lane_potential(self):
+        """仅在 north_in 上更新；进入路口后保持原值。"""
+        target = TARGET_LANE.get(self.ego_route)
+        if target is None:
+            return 0.0
+        if self._get_ego_road_id() != "north_in":
+            return self.lane_potential
+        return LANE_POTENTIAL if self.connection.vehicle.getLaneIndex(EGO_ID) == target else 0.0
+
+    def _lane_features(self):
+        target = TARGET_LANE.get(self.ego_route)
+        on_entry = self._get_ego_road_id() == "north_in"
+        need, slack = 0.0, 0.0
+        if on_entry:
+            if target is not None:
+                need = float(np.sign(target - self.connection.vehicle.getLaneIndex(EGO_ID)))
+            slack = float(np.clip((self._get_remaining_distance() - LANE_DEADLINE_M) / 200.0, 0, 1))
+        switch_in = (self.connection.trafficlight.getNextSwitch(TLS_ID)
+                     - self.connection.simulation.getTime())
+        return [need, slack, float(np.clip(switch_in / max(SIGNAL_PHASE_DURATIONS), 0, 1))]
 
     def _observation(self):
         """
@@ -549,14 +588,16 @@ class IntersectionEnv(gym.Env):
         observation[4] = np.clip(observation[4], 0, 1)
         observation[5] = np.clip(observation[5], -1, 1)
         observation[6] = np.clip(observation[6], 0, 1)
-        if self.lane_change_control:
-            goal = [float(self.ego_route == route) for route in ("straight", "left", "right")]
-            lane_index = self.connection.vehicle.getLaneIndex(EGO_ID)
-            lane_value = float(lane_index == 1) if self._get_ego_road_id() == "north_in" else 0.0
-            observation = np.concatenate((observation, np.array(
-                goal + [lane_value, float(self._safe_adjacent_lane(1)),
-                        float(self._safe_adjacent_lane(-1))], dtype=np.float32
-            )))
+        goal = [float(self.ego_route == route) for route in ("straight", "left", "right")]
+        lane_index = self.connection.vehicle.getLaneIndex(EGO_ID)
+        lane_value = float(lane_index == 1) if self._get_ego_road_id() == "north_in" else 0.0
+        mask = self._action_mask()          # 安全标志同时反映换道冷却
+        flags = [float(mask[5]), float(mask[10])]
+        observation = np.concatenate((observation, np.array(
+            goal + [lane_value] + flags, dtype=np.float32
+        )))
+        observation = np.concatenate((observation, np.array(
+            self._lane_features(), dtype=np.float32)))
         return observation
 
     # ========================================================
@@ -710,14 +751,8 @@ class IntersectionEnv(gym.Env):
             print(f"[SUMO INFO] 使用已有主车路线：{self.route_id}")
         # 插入主车
         try:
-            self.ego_depart_position_m = (
-                float(self.np_random.uniform(20.0, 80.0))
-                if self.randomize_ego_spawn else 0.0
-            )
-            self.ego_depart_lane = (
-                str(int(self.np_random.integers(0, 2)))
-                if self.lane_change_control and self.randomize_ego_spawn else "best"
-            )
+            self.ego_depart_position_m = float(self.np_random.uniform(20.0, 80.0))
+            self.ego_depart_lane = str(int(self.np_random.integers(0, 2)))
             self.connection.vehicle.add(
                 vehID=EGO_ID,
                 routeID=self.route_id,
@@ -728,7 +763,7 @@ class IntersectionEnv(gym.Env):
                 departSpeed="0"
             )
             # 禁止自主换道，TraCI 换道请求仍由 SUMO 检查安全间距。
-            self.connection.vehicle.setLaneChangeMode(EGO_ID, 512 if self.lane_change_control else 0)
+            self.connection.vehicle.setLaneChangeMode(EGO_ID, 512)
         except traci.TraCIException as error:
             self._close_sumo()
             raise RuntimeError(
@@ -773,13 +808,16 @@ class IntersectionEnv(gym.Env):
         # ----------------------------------------------------
         # 返回 observation
         # ----------------------------------------------------
+        self.lane_cooldown = 0
+        self.lane_potential = 0.0
+        self.lane_potential = self._current_lane_potential()
         observation = self._observation()
         info = {
+            "action_mask": self._action_mask(),
             "ego_route": self.ego_route,
             "goal_exit_edge": self.exit_edge,
             "ego_depart_position_m": self.ego_depart_position_m,
             "ego_depart_lane": self.ego_depart_lane,
-            "lane_change_control": self.lane_change_control,
             "route_id": self.route_id,
             "exit_edge": self.exit_edge,
             "traffic_density": self.traffic_density,
@@ -833,13 +871,13 @@ class IntersectionEnv(gym.Env):
         # 执行动作
         # ----------------------------------------------------
         acceleration_action = int(action) % 5
-        lane_request = int(action) // 5 if self.lane_change_control else 0
+        lane_request = int(action) // 5
         lane_change_requested = lane_request != 0
         lane_change_allowed = False
         lane_before = self.connection.vehicle.getLaneIndex(EGO_ID)
         if lane_change_requested:
             direction = 1 if lane_request == 1 else -1
-            lane_change_allowed = self._safe_adjacent_lane(direction)
+            lane_change_allowed = self._safe_adjacent_lane(direction) and self.lane_cooldown == 0
             if lane_change_allowed:
                 self.connection.vehicle.changeLane(EGO_ID, lane_before + direction, STEP_LENGTH)
         requested_acceleration = ACTION_ACCELERATIONS[acceleration_action]
@@ -943,6 +981,14 @@ class IntersectionEnv(gym.Env):
         # 当前背景车辆数量
         # ----------------------------------------------------
         self.background_vehicle_count = self._get_background_vehicle_count()
+        self.lane_cooldown = (LANE_COOLDOWN_STEPS if lane_change_completed
+                              else max(0, self.lane_cooldown - 1))
+        target_lane = TARGET_LANE.get(self.ego_route)
+        missed_lane = bool(
+            target_lane is not None and ego_present
+            and after_road == "north_in" and after_distance < LANE_DEADLINE_M
+            and self.connection.vehicle.getLaneIndex(EGO_ID) != target_lane
+        )
         # ----------------------------------------------------
         # 终止条件
         # ----------------------------------------------------
@@ -952,6 +998,7 @@ class IntersectionEnv(gym.Env):
             or self.ego_collision
             or self.ego_teleported
             or self.red_light_violation
+            or missed_lane
             or not ego_present
         )
         truncated = bool(
@@ -969,12 +1016,13 @@ class IntersectionEnv(gym.Env):
         reward_ttc = 0.0
         reward_terminal = 0.0
         reward_lane = 0.0
+        reward_stall = 0.0
         if lane_change_requested:
             reward_lane = -0.05 if lane_change_allowed else -0.3
-            if lane_change_completed:
-                target_lane = 1 if self.ego_route == "left" else 0 if self.ego_route == "right" else None
-                if target_lane is not None and self.connection.vehicle.getLaneIndex(EGO_ID) == target_lane:
-                    reward_lane += 0.5
+        potential = self._current_lane_potential() if ego_present else 0.0
+        # 势函数塑形：往返换道的净收益不为正；终止状态势能记为 0
+        reward_lane += LANE_GAMMA * (0.0 if terminated else potential) - self.lane_potential
+        self.lane_potential = potential
 
         # 1. 前进奖励
         # 使用归一化进度，保证不同速度下奖励尺度相对稳定
@@ -1024,6 +1072,19 @@ class IntersectionEnv(gym.Env):
                         ttc_risk = (3.0 - ttc) / 3.0
                         reward_ttc = -0.5 * ttc_risk ** 2
 
+        if ego_present and not terminated and after_road == "north_in" \
+                and after_speed < STALL_SPEED_M_S and requested_acceleration <= 0:
+            self._get_signal_value()
+            gap_now, _, has_leader = self._get_leader_info()
+            queued = has_leader > 0 and gap_now < STALL_QUEUE_GAP_M
+            at_red = (self.current_signal in ("red", "yellow")
+                      and after_distance <= STALL_STOPLINE_M)
+            if not queued and not at_red:
+                reward_stall = -STALL_PENALTY
+        if missed_lane:
+            reward_terminal -= MISSED_LANE_PENALTY
+        if truncated:
+            reward_terminal -= TIMEOUT_PENALTY
         # 7. 碰撞惩罚
         if collided:
             reward_terminal -= 100.0
@@ -1055,6 +1116,7 @@ class IntersectionEnv(gym.Env):
             + reward_gap
             + reward_ttc
             + reward_lane
+            + reward_stall
             + reward_terminal
         )
         # ----------------------------------------------------
@@ -1085,11 +1147,13 @@ class IntersectionEnv(gym.Env):
             "goal_exit_edge": self.exit_edge,
             "ego_depart_position_m": self.ego_depart_position_m,
             "ego_depart_lane": self.ego_depart_lane,
-            "lane_change_control": self.lane_change_control,
             "lane_change_requested": lane_change_requested,
             "lane_change_allowed": lane_change_allowed,
             "lane_change_completed": lane_change_completed,
             "reward_lane": reward_lane,
+            "reward_stall": reward_stall,
+            "missed_lane": missed_lane,
+            "action_mask": self._action_mask() if ego_present else None,
             "route_id": self.route_id,
             "exit_edge": self.exit_edge,
             # 基本信息

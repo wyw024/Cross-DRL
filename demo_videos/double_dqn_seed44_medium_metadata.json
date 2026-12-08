@@ -1,0 +1,32 @@
+[
+  {
+    "video": "demo_videos/double_dqn_seed44_medium_straight_test3000.mp4",
+    "algorithm": "double_dqn",
+    "route": "straight",
+    "test_seed": 3000,
+    "frames": 100,
+    "fps": 5,
+    "ego_finished_at_s": 56,
+    "outcome": "passed"
+  },
+  {
+    "video": "demo_videos/double_dqn_seed44_medium_left_test3000.mp4",
+    "algorithm": "double_dqn",
+    "route": "left",
+    "test_seed": 3000,
+    "frames": 100,
+    "fps": 5,
+    "ego_finished_at_s": 69,
+    "outcome": "passed"
+  },
+  {
+    "video": "demo_videos/double_dqn_seed44_medium_right_test3000.mp4",
+    "algorithm": "double_dqn",
+    "route": "right",
+    "test_seed": 3000,
+    "frames": 100,
+    "fps": 5,
+    "ego_finished_at_s": 54,
+    "outcome": "passed"
+  }
+]

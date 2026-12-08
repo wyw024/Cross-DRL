@@ -1,10 +1,9 @@
 """Shared helpers that decide where results of each algorithm / training seed live.
 
-Layout (v2)
+Layout
 -----------
 results/rule_based/                      non-learning baseline, always a single run
 results/<algo>/seed_<S>/                 one directory per training seed S (q_learning, dqn, double_dqn)
-results/<algo>/                          legacy single-run layout (still readable)
 models/q_learning/seed_<S>/q_table.npz   Q-table of training seed S
 results/<algo>/seed_<S>/checkpoint.pt    DQN / Double DQN checkpoint of training seed S
 """

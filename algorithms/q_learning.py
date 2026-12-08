@@ -11,7 +11,7 @@ from algorithms.state_discretizer import StateDiscretizer
 class QLearningAgent:
     """表格型 Q-learning 智能体。"""
 
-    def __init__(self, learning_rate=0.10, gamma=0.99, epsilon=1.0, epsilon_min=0.05, epsilon_decay=0.995, action_count=5, seed=42, lane_change_control=False):
+    def __init__(self, learning_rate=0.10, gamma=0.99, epsilon=1.0, epsilon_min=0.05, epsilon_decay=0.995, action_count=15, seed=42):
         self.learning_rate = learning_rate
         self.gamma = gamma
         self.epsilon = epsilon
@@ -20,9 +20,9 @@ class QLearningAgent:
         self.action_count = action_count
 
         self.rng = np.random.default_rng(seed)
-        self.discretizer = StateDiscretizer(lane_change_control=lane_change_control)
+        self.discretizer = StateDiscretizer()
 
-        # Q-table：7维离散状态 + 1维动作
+        # Q-table：12 维离散状态 + 1 维动作
         self.q_table = np.zeros(self.discretizer.get_state_shape() + (self.action_count,), dtype=np.float32)
         self.update_count = 0
 
@@ -37,19 +37,26 @@ class QLearningAgent:
             始终选择当前Q值最大的动作。
         """
         state = self.discretizer.discretize(observation)
+        mask = info.get("action_mask") if isinstance(info, dict) else None
 
         # 探索：随机选择一个动作
         if training and self.rng.random() < self.epsilon:
-            return int(self.rng.integers(self.action_count))
+            if mask is None:
+                return int(self.rng.integers(self.action_count))
+            return int(self.rng.choice(np.flatnonzero(mask)))
 
         # 利用：选择Q值最大的动作
         q_values = self.q_table[state]
+
+        if mask is not None:
+            q_values = np.where(mask, q_values, -np.inf)
 
         # 多个动作Q值相同时，随机选择其中一个
         best_actions = np.flatnonzero(np.isclose(q_values, np.max(q_values)))
         return int(self.rng.choice(best_actions))
 
-    def learn(self, observation, action, reward, next_observation, terminated, truncated=False):
+    def learn(self, observation, action, reward, next_observation, terminated, truncated=False,
+              next_mask=None):
         """
         执行一次Q-learning更新。
 
@@ -71,7 +78,10 @@ class QLearningAgent:
         if terminated:
             target = float(reward)
         else:
-            next_max_q = float(np.max(self.q_table[next_state]))
+            next_q = self.q_table[next_state]
+            if next_mask is not None:
+                next_q = next_q[np.asarray(next_mask, dtype=bool)]
+            next_max_q = float(np.max(next_q))
             target = float(reward) + self.gamma * next_max_q
 
         # Q-learning 更新公式

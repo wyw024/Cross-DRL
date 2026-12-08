@@ -5,23 +5,24 @@ the same test seeds, the same per-episode fields and the same summary columns.
 
 Metric definitions
 ------------------
-outcome            collision > red_violation > teleported > passed > timeout > other
+outcome            collision > red_violation > teleported > passed > missed_lane > timeout > other
 safe_pass_rate     share of episodes whose outcome is "passed" (reached the exit with no
                    collision, no red-light violation and no teleport)
 collision_rate     share of episodes with a collision at any step
 red_violation_rate share of episodes where the environment confirmed a red-light violation
 timeout_rate       share of episodes truncated at max_steps without passing
+missed_lane_rate   share of episodes ended because the ego was still in the wrong lane 30 m before the stop line
 pass_time_s        seconds until passed_intersection first became True (passed episodes only)
 stopped_steps      steps with speed < 0.1 m/s
 hard_brake_steps   steps with actual acceleration <= -3 m/s^2 (the threshold the reward uses)
 min_leader_gap_m   smallest same-lane leader gap seen by the ego car
 Rates carry a 95% Wilson interval, which stays sensible for small episode counts.
 
-v2 changes
-----------
+Behaviour
+---------
 * Results are MERGED into the existing CSV files by (algorithm, density, ego_route) instead of
   overwriting them, so evaluating --route left no longer deletes the straight results.
-  Use --overwrite to restore the old "replace the whole file" behaviour.
+  Use --overwrite to replace the whole file.
 * --density accepts extreme (2.0x traffic, a stress test) and all+extreme.
 * --train-seed S / --all-seeds select models trained with seed S (results/<algo>/seed_<S>/).
 """
@@ -45,7 +46,7 @@ DEFAULT_EPISODES = 50
 DEFAULT_MAX_STEPS = 300
 # Test seeds start far above any training seed (training uses seed + episode, ~43..800),
 # and are identical for every algorithm, so results are directly comparable.
-DEFAULT_TEST_SEED = 1000
+DEFAULT_TEST_SEED = 3000   # 与训练种子（100000+）、验证种子（2000+）不重叠
 
 ACTION_COUNT = 5
 STOP_SPEED_M_S = 0.1
@@ -58,6 +59,7 @@ EPISODE_FIELDS = [
     "signal_uncertain", "pass_time_s", "mean_speed_m_s", "stopped_steps",
     "hard_brake_steps", "min_leader_gap_m",
     "lane_change_attempts", "lane_changes_completed", "lane_change_rejected",
+    "end_remaining_m",
 ] + [f"action_{i}_ratio" for i in range(ACTION_COUNT)]
 
 SUMMARY_FIELDS = [
@@ -66,7 +68,8 @@ SUMMARY_FIELDS = [
     "safe_pass_rate", "safe_pass_ci95_low", "safe_pass_ci95_high",
     "collision_rate", "collision_ci95_low", "collision_ci95_high",
     "red_violation_rate", "red_violation_ci95_low", "red_violation_ci95_high",
-    "timeout_rate", "teleport_rate", "signal_uncertain_rate",
+    "timeout_rate", "missed_lane_rate", "timeout_upstream_rate", "timeout_near_line_rate",
+    "teleport_rate", "signal_uncertain_rate",
     "mean_pass_time_s", "pass_time_episodes",
     "mean_speed_m_s", "mean_stopped_steps", "mean_hard_brake_steps", "min_leader_gap_m",
     "mean_lane_change_attempts", "mean_lane_changes_completed", "mean_lane_change_rejected",
@@ -83,13 +86,11 @@ def add_common_args(parser):
     parser.add_argument("--max-steps", type=int, default=DEFAULT_MAX_STEPS)
     parser.add_argument("--density", choices=[*DENSITY_ORDER, "all", "all+extreme"], default="all",
                         help="all = low/medium/high; all+extreme additionally runs the 2.0x stress density")
-    parser.add_argument("--route", choices=[*ROUTES, "all"], default="straight",
+    parser.add_argument("--route", choices=[*ROUTES, "all"], default="all",
                         help="ego route; 'all' evaluates straight, left and right")
     parser.add_argument("--seed", type=int, default=DEFAULT_TEST_SEED,
                         help="first test seed; episode i uses seed + i for every algorithm")
     parser.add_argument("--gui", action="store_true")
-    parser.add_argument("--lane-change", action="store_true",
-                        help="evaluate the 13D goal-conditioned, 15-action lane-change task")
     parser.add_argument("--gui-delay", type=int, default=200)
     parser.add_argument("--output-dir", type=Path, default=None,
                         help="default: results/<algorithm>/ (or .../seed_<S>/ with --train-seed)")
@@ -108,7 +109,7 @@ def add_train_seed_args(parser):
 
 
 def selected_train_seeds(args, algorithm):
-    """[None] = legacy single model; otherwise the list of training seeds to evaluate."""
+    """[None] = single model without a training seed; otherwise the list of training seeds to evaluate."""
     if getattr(args, "all_seeds", False):
         seeds = discover_train_seeds(ROOT / "results", algorithm)
         if not seeds:
@@ -139,7 +140,7 @@ def check_args(parser, args):
 # one episode
 # ---------------------------------------------------------------------------
 
-def classify_outcome(collision, red_violation, teleported, passed, truncated):
+def classify_outcome(collision, red_violation, teleported, passed, truncated, missed_lane=False):
     if collision:
         return "collision"
     if red_violation:
@@ -148,6 +149,8 @@ def classify_outcome(collision, red_violation, teleported, passed, truncated):
         return "teleported"
     if passed:
         return "passed"
+    if missed_lane:
+        return "missed_lane"
     if truncated:
         return "timeout"
     return "other"
@@ -204,7 +207,8 @@ def run_episode(env, agent, algorithm, density, route, episode, seed, step_secon
         "episode": episode, "seed": seed, "sumo_seed": sumo_seed,
         "reward": round(total_reward, 4), "steps": steps,
         "sim_time_s": round(steps * step_seconds, 3),
-        "outcome": classify_outcome(collision, red_violation, teleported, passed, truncated),
+        "outcome": classify_outcome(collision, red_violation, teleported, passed, truncated,
+                                    bool(info.get("missed_lane"))),
         "passed": int(passed), "collision": int(collision),
         "red_light_violation": int(red_violation), "teleported": int(teleported),
         "truncated": int(bool(truncated)), "signal_uncertain": int(uncertain),
@@ -215,6 +219,8 @@ def run_episode(env, agent, algorithm, density, route, episode, seed, step_secon
         "lane_change_attempts": lane_change_attempts,
         "lane_changes_completed": lane_changes_completed,
         "lane_change_rejected": lane_change_rejected,
+        "end_remaining_m": (round(float(info["remaining_distance_m"]), 2)
+                            if info.get("ego_present") else None),
     }
     for i, count in enumerate(action_counts):
         record[f"action_{i}_ratio"] = round(count / steps, 4) if steps else 0.0
@@ -260,6 +266,12 @@ def summarize(records, algorithm, density, route):
         "collision_rate": round(collisions / n, 4),
         "red_violation_rate": round(reds / n, 4),
         "timeout_rate": round(count("outcome", "timeout") / n, 4),
+        "missed_lane_rate": round(count("outcome", "missed_lane") / n, 4),
+        "timeout_upstream_rate": round(sum(
+            r["outcome"] == "timeout" and (r.get("end_remaining_m") or 0) > 30 for r in rows) / n, 4),
+        "timeout_near_line_rate": round(sum(
+            r["outcome"] == "timeout" and r.get("end_remaining_m") is not None
+            and r["end_remaining_m"] <= 30 for r in rows) / n, 4),
         "teleport_rate": round(count("teleported") / n, 4),
         "signal_uncertain_rate": round(count("signal_uncertain") / n, 4),
         "mean_pass_time_s": _mean(pass_times), "pass_time_episodes": len(pass_times),
@@ -296,7 +308,9 @@ def print_summary(summaries):
         print(f"  停车步数 {num(s['mean_stopped_steps'], '{:.1f}')}    "
               f"急刹步数 {num(s['mean_hard_brake_steps'], '{:.1f}')}    "
               f"最小前车间距 {num(s['min_leader_gap_m'])} m")
-        if s["algorithm"].endswith("_lane"):
+        print(f"  错过换道 {pct(s['missed_lane_rate'])}    远处停滞超时 {pct(s['timeout_upstream_rate'])}    "
+              f"线前停滞超时 {pct(s['timeout_near_line_rate'])}")
+        if True:
             print(f"  平均换道请求 {num(s['mean_lane_change_attempts'], '{:.1f}')}    "
                   f"完成 {num(s['mean_lane_changes_completed'], '{:.1f}')}    "
                   f"初筛拒绝 {num(s['mean_lane_change_rejected'], '{:.1f}')}")
@@ -363,9 +377,7 @@ def run_evaluation(agent, algorithm, args, output_dir=None):
 
     env = IntersectionEnv(render_mode="human" if args.gui else None,
                           max_steps=args.max_steps, traffic_density=densities[0],
-                          gui_delay_ms=args.gui_delay,
-                          lane_change_control=args.lane_change,
-                          randomize_ego_spawn=args.lane_change)
+                          gui_delay_ms=args.gui_delay)
     records = []
     try:
         for density in densities:
@@ -404,7 +416,7 @@ def run_evaluation(agent, algorithm, args, output_dir=None):
 def run_evaluation_for_seeds(args, algorithm, load_agent):
     """Evaluate one model per selected training seed.
 
-    load_agent(train_seed) -> agent. train_seed is None for the legacy single model.
+    load_agent(train_seed) -> agent. train_seed is None for the single model without a training seed.
     """
     for train_seed in selected_train_seeds(args, algorithm):
         agent = load_agent(train_seed)
@@ -412,6 +424,6 @@ def run_evaluation_for_seeds(args, algorithm, load_agent):
             out = Path(args.output_dir)
         else:
             out = result_dir(ROOT / "results", algorithm, train_seed)
-        label = "legacy model" if train_seed is None else f"train seed {train_seed}"
+        label = "unseeded model" if train_seed is None else f"train seed {train_seed}"
         print(f"\n===== {algorithm} | {label} -> {out} =====")
         run_evaluation(agent, algorithm, args, output_dir=out)

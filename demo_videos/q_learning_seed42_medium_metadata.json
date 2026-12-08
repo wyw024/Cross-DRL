@@ -1,0 +1,32 @@
+[
+  {
+    "video": "demo_videos/q_learning_seed42_medium_straight_test3000.mp4",
+    "algorithm": "q_learning",
+    "route": "straight",
+    "test_seed": 3000,
+    "frames": 100,
+    "fps": 5,
+    "ego_finished_at_s": 55,
+    "outcome": "passed"
+  },
+  {
+    "video": "demo_videos/q_learning_seed42_medium_left_test3000.mp4",
+    "algorithm": "q_learning",
+    "route": "left",
+    "test_seed": 3000,
+    "frames": 100,
+    "fps": 5,
+    "ego_finished_at_s": 70,
+    "outcome": "passed"
+  },
+  {
+    "video": "demo_videos/q_learning_seed42_medium_right_test3001.mp4",
+    "algorithm": "q_learning",
+    "route": "right",
+    "test_seed": 3001,
+    "frames": 100,
+    "fps": 5,
+    "ego_finished_at_s": 24,
+    "outcome": "passed"
+  }
+]
