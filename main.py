@@ -22,8 +22,6 @@ def run_route(route, args, seed):
         ego_route=route,
         max_steps=args.max_steps,
         gui_delay_ms=args.gui_delay_ms,
-        lane_change_control=args.lane_change,
-        randomize_ego_spawn=args.random_spawn,
     )
     agent = RuleBasedAgent()
     waiting_steps = 0
@@ -91,8 +89,6 @@ def main():
     parser.add_argument("--seed", type=int, default=42, help="可复现的随机种子")
     parser.add_argument("--max-steps", type=int, default=300)
     parser.add_argument("--gui-delay-ms", type=int, default=300)
-    parser.add_argument("--random-spawn", action="store_true", help="随机选择合法起点；换道模式下也随机起始车道")
-    parser.add_argument("--lane-change", action="store_true", help="启用纵向加速度与安全换道联合动作")
     args = parser.parse_args()
 
     routes = ("straight", "left", "right") if args.route == "all" else (args.route,)

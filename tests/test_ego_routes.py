@@ -1,6 +1,6 @@
 """Smoke tests against real SUMO: preselected north-entry routes."""
 import unittest
-from environment.sumo_env import IntersectionEnv
+from environment.sumo_env import IntersectionEnv, TARGET_LANE
 
 
 class EgoRouteTest(unittest.TestCase):
@@ -10,12 +10,17 @@ class EgoRouteTest(unittest.TestCase):
                 env = IntersectionEnv(traffic_density='low', ego_route=route, randomize_signal_phase=False)
                 try:
                     obs, info = env.reset(seed=42)
-                    self.assertEqual(obs.shape, (7,))
-                    self.assertEqual(env.action_space.n, 5)
+                    self.assertEqual(obs.shape, (16,))
+                    self.assertEqual(env.action_space.n, 15)
                     self.assertEqual((info['ego_route'], info['exit_edge']), (route, exit_edge))
+                    target = TARGET_LANE.get(route)
                     saw_crossing = False
                     for _ in range(300):
-                        obs, _, terminated, truncated, info = env.step(4)
+                        lane = env.connection.vehicle.getLaneIndex('ego')
+                        action = 4                      # accelerate
+                        if target is not None and lane != target and info['action_mask'][5:].any():
+                            action = (5 if target > lane else 10) + 4   # request the needed lane change
+                        obs, _, terminated, truncated, info = env.step(action)
                         self.assertTrue(env.observation_space.contains(obs))
                         saw_crossing |= info['crossed_stop_line']
                         if terminated or truncated:

@@ -2,14 +2,13 @@
 
 Run from the repository root:
     python -m training.train_dqn --algorithm dqn
-    python -m training.train_dqn --algorithm double_dqn --seeds 42 43 44 --episodes 600
+    python -m training.train_dqn --algorithm double_dqn --seeds 42 43 44 --episodes 800
 
 Output (one directory per training seed S):
     results/<algorithm>/seed_<S>/training_log.csv
-    results/<algorithm>/seed_<S>/checkpoint.pt
-
-Reproduce the v1 setting (single density, straight route only):
-    python -m training.train_dqn --density medium --routes straight --episodes 300 --epsilon-decay 0.995
+    results/<algorithm>/seed_<S>/validation_log.csv
+    results/<algorithm>/seed_<S>/checkpoint.pt         last model
+    results/<algorithm>/seed_<S>/best_checkpoint.pt    best validation model (default for evaluation)
 """
 
 import argparse
@@ -19,7 +18,8 @@ from pathlib import Path
 from algorithms.double_dqn import DoubleDQNAgent
 from algorithms.dqn import DQNAgent
 from training.common import (DENSITY_CHOICES, ROUTES, ScenarioSampler, describe_schedule,
-                             env_seed, resolve_epsilon_decay)
+                             env_seed, resolve_epsilon_decay,
+                             Validator, add_common_args, check_common_args, route_weights)
 
 FIELDS = ("episode", "density", "ego_route", "reward", "steps", "loss", "epsilon",
           "passed_intersection", "collision", "red_light_violation", "truncated")
@@ -30,17 +30,14 @@ def train_one_seed(args, train_seed):
     from environment.sumo_env import IntersectionEnv
 
     root = Path(__file__).resolve().parents[1]
-    experiment_name = args.algorithm + ("_lane" if args.lane_change else "")
-    output = root / "results" / experiment_name / f"seed_{train_seed}"
+    output = root / "results" / args.algorithm / f"seed_{train_seed}"
     output.mkdir(parents=True, exist_ok=True)
 
     decay = resolve_epsilon_decay(args.epsilon_decay, args.epsilon_start, args.epsilon_min,
                                   args.episodes, args.epsilon_reach)
     first_density = args.density if args.density in ("low", "medium", "high", "extreme") else "medium"
     env = IntersectionEnv(render_mode="human" if args.gui else None,
-                          max_steps=args.max_steps, traffic_density=first_density,
-                          lane_change_control=args.lane_change,
-                          randomize_ego_spawn=args.lane_change)
+                          max_steps=args.max_steps, traffic_density=first_density)
     agent_type = DQNAgent if args.algorithm == "dqn" else DoubleDQNAgent
     agent = agent_type(seed=train_seed, learning_rate=args.learning_rate, gamma=args.gamma,
                        epsilon=args.epsilon_start, epsilon_min=args.epsilon_min,
@@ -48,10 +45,12 @@ def train_one_seed(args, train_seed):
                        observation_dim=env.observation_dim, action_count=env.action_space.n,
                        buffer_capacity=args.buffer_capacity, batch_size=args.batch_size,
                        target_update_interval=args.target_update_interval)
-    sampler = ScenarioSampler(args.density, args.routes, train_seed)
+    sampler = ScenarioSampler(args.density, args.routes, train_seed, route_weights(args))
     print(f"[{args.algorithm} | train seed {train_seed}] density={args.density} "
           f"routes={list(args.routes)} episodes={args.episodes}\n  "
           + describe_schedule(decay, args.epsilon_start, args.epsilon_min, args.episodes))
+    validator = Validator(args.val_interval, args.val_episodes,
+                          output / "validation_log.csv", output / "best_checkpoint.pt")
     try:
         with (output / "training_log.csv").open("w", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, fieldnames=FIELDS)
@@ -65,7 +64,8 @@ def train_one_seed(args, train_seed):
                     action = agent.select_action(observation, info, training=True)
                     next_obs, reward, terminated, truncated, next_info = env.step(action)
                     loss = agent.learn(observation, action, reward, next_obs,
-                                       terminated, truncated)
+                                       terminated, truncated,
+                                       next_mask=next_info.get("action_mask"))
                     if loss is not None:
                         losses.append(loss)
                     total_reward += reward
@@ -83,6 +83,7 @@ def train_one_seed(args, train_seed):
                                  "red_light_violation": int(info.get("red_light_violation") is True),
                                  "truncated": int(truncated)})
                 file.flush()
+                validator.step(episode, args.episodes, env, agent)
                 if episode % args.save_interval == 0:
                     agent.save(output / "checkpoint.pt")
                 if episode == 1 or episode % 10 == 0:
@@ -110,7 +111,7 @@ def build_parser():
                         help="training seeds; each one is an independent run (default: 42)")
     parser.add_argument("--seed", type=int, default=None,
                         help="shortcut for a single training seed (same as --seeds N)")
-    parser.add_argument("--episodes", type=int, default=600)
+    parser.add_argument("--episodes", type=int, default=800)
     parser.add_argument("--max-steps", type=int, default=300)
     parser.add_argument("--density", choices=DENSITY_CHOICES, default="mixed",
                         help="training traffic density; 'mixed' samples low/medium/high every episode")
@@ -133,14 +134,14 @@ def build_parser():
                         help="fraction of episodes after which auto-decay reaches epsilon-min")
     parser.add_argument("--save-interval", type=int, default=25)
     parser.add_argument("--gui", action="store_true")
-    parser.add_argument("--lane-change", action="store_true",
-                        help="train the 13D goal-conditioned, 15-action lane-change task")
+    add_common_args(parser)
     return parser
 
 
 def parse_args(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+    check_common_args(parser, args)
     if args.seed is not None:
         args.seeds = [args.seed]
     if args.episodes <= 0 or args.save_interval <= 0 or args.max_steps <= 0:

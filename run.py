@@ -40,7 +40,8 @@ def main() -> None:
     sys.path.insert(0, str(home / "tools"))
     import traci  # type: ignore
 
-    executable = home / "bin" / ("sumo-gui.exe" if args.gui else "sumo.exe")
+    exe = ("sumo-gui" if args.gui else "sumo") + (".exe" if os.name == "nt" else "")
+    executable = home / "bin" / exe
     if not executable.is_file():
         raise FileNotFoundError(f"找不到 {executable}")
     network = ROOT / "environment" / "network" / "network.net.xml"

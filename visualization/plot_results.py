@@ -1,473 +1,324 @@
 # -*- coding: utf-8 -*-
-"""Create report figures from the saved evaluation and training CSV files.
+"""结果可视化与汇总（读取 results/<算法>/ 下的训练、验证和评估记录）。
 
-Run from the repository root:
-    python -m visualization.plot_results                    # every route found in the data
-    python -m visualization.plot_results --route left
-    python -m visualization.plot_results --train-seed 42    # one trained model instead of all seeds
+在仓库根目录运行：
+    python -m visualization.plot_results
+    python -m visualization.plot_results --results-dir results --out results/figures
 
-If several training seeds exist, bars show the mean over trained models with the across-model std as
-the error bar, and training curves show mean +/- std bands. Figures written to results/figures/:
-
-  summary_metrics_<route>.png     reward, pass time, stopped steps, hard-brake steps
-  safety_rates_<route>.png        safe pass rate (with 95% CI) and failure rate
-  tradeoff_<route>.png            pass time vs. hard-brake steps (efficiency / comfort trade-off)
-  reward_boxplot_<route>.png, pass_time_s_boxplot_<route>.png
-  action_distribution_<density>_<route>.png
-  route_generalization.png        straight / left / right side by side
-  training_reward_curves.png, training_steps_curves.png, training_loss_curves.png,
-  training_epsilon_curves.png
+输出（默认 results/figures/）：
+    training_curves.png      训练奖励、通行率（三个训练种子均值 ± 标准差）
+    training_failures.png    训练中每 100 回合的超时 / 错过车道 / 碰撞计数
+    validation_curves.png    验证集通行率与被选中的最佳 checkpoint
+    test_comparison.png      测试通行率（含各训练种子散点）、通行时间、换道次数
+    failure_breakdown.png    测试结局构成，以及失败按算法和目标出口的分布
+    scenario_comparison.png  方法 x 密度 x 路线 通行率热力图
+    comparison.csv / per_training_seed.csv / per_scenario.csv / failures.csv
 """
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # no window, just save images
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib import font_manager
 
-from evaluation.aggregate_seeds import aggregate
-from evaluation.common import wilson_interval
-from evaluation.paths import ALL_ALGORITHMS, ROOT, run_dirs
-
-ALGORITHMS = ALL_ALGORITHMS
-DENSITIES = ("low", "medium", "high", "extreme")
-ROUTES = ("straight", "left", "right")
-
-# Fixed colour per algorithm (categorical slots 1-3 of the validated reference palette, all-pairs
-# safe; the non-learning baseline is a neutral grey). Colour follows the algorithm, never its rank.
-COLORS = {"rule_based": "#6b6a66", "q_learning": "#2a78d6", "dqn": "#eb6834", "double_dqn": "#1baf7a"}
-LABELS = {"rule_based": "Rule-based", "q_learning": "Q-learning", "dqn": "DQN", "double_dqn": "Double DQN"}
-INK, MUTED, GRID = "#0b0b0b", "#52514e", "#d9d8d3"
-MARKERS = {"low": "o", "medium": "s", "high": "^", "extreme": "D"}
-# Marker sizes differ per algorithm so that two algorithms with identical results still show up as
-# concentric markers instead of one hiding the other.
-MARKER_SIZE = {"rule_based": 8, "q_learning": 10, "dqn": 15, "double_dqn": 8}
-
-plt.rcParams.update({
-    "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
-    "text.color": INK, "axes.titlesize": 11, "axes.titleweight": "bold",
-    "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
-    "font.size": 10, "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb",
-})
+ROOT = Path(__file__).resolve().parents[1]
+ALGOS = ["rule_based", "q_learning", "dqn", "double_dqn"]
+LEARN = ["q_learning", "dqn", "double_dqn"]
+NAME = {"rule_based": "Rule-based", "q_learning": "Q-learning", "dqn": "DQN", "double_dqn": "Double DQN"}
+COLOR = {"rule_based": "#7f7f7f", "q_learning": "#4c78a8", "dqn": "#f58518", "double_dqn": "#54a24b"}
+OUTCOMES = ["passed", "missed_lane", "timeout", "collision", "red_light", "teleport"]
+OUT_COLOR = {"passed": "#54a24b", "missed_lane": "#e45756", "timeout": "#f58518",
+             "collision": "#b279a2", "red_light": "#9d755d", "teleport": "#bab0ac"}
+ROUTE_ORDER = ["straight", "left", "right"]
+DENS_ORDER = ["low", "medium", "high"]
 
 
-# --------------------------------------------------------------------------- data
-def read_data(results_dir, algorithms, train_seed=None):
-    summaries, episodes, training = [], [], []
-    for algo in algorithms:
-        for seed, folder in run_dirs(results_dir, algo, train_seed,
-                                     ("evaluation_summary.csv", "evaluation_episodes.csv")):
-            for name, bucket in (("evaluation_summary.csv", summaries),
-                                 ("evaluation_episodes.csv", episodes)):
-                frame = pd.read_csv(folder / name, encoding="utf-8-sig")
-                frame["algorithm"] = algo
-                frame["train_seed"] = np.nan if seed is None else float(seed)
-                bucket.append(frame)
-        for seed, folder in run_dirs(results_dir, algo, train_seed, ("training_log.csv",)):
-            if algo == "rule_based":
-                continue
-            frame = pd.read_csv(folder / "training_log.csv", encoding="utf-8-sig")
-            frame["algorithm"] = algo
-            frame["train_seed"] = np.nan if seed is None else float(seed)
-            training.append(frame)
-    if not summaries or not episodes:
-        raise FileNotFoundError("缺少 evaluation_summary.csv 或 evaluation_episodes.csv，请先完成评估。")
-    return (pd.concat(summaries, ignore_index=True), pd.concat(episodes, ignore_index=True),
-            pd.concat(training, ignore_index=True) if training else pd.DataFrame())
+def setup_font() -> None:
+    avail = {f.name for f in font_manager.fontManager.ttflist}
+    for name in ("Microsoft YaHei", "SimHei", "PingFang SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei"):
+        if name in avail:
+            plt.rcParams["font.family"] = name
+            break
+    plt.rcParams["axes.unicode_minus"] = False
+    plt.rcParams["axes.spines.top"] = False
+    plt.rcParams["axes.spines.right"] = False
 
 
-def ordered(values, order):
-    return [v for v in order if v in set(values)]
+def wilson(k: int, n: int, z: float = 1.96):
+    if n == 0:
+        return (np.nan, np.nan)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return c - h, c + h
 
 
-def algos_in(frame):
-    return ordered(frame["algorithm"].unique(), ALGORITHMS)
+def read(p: Path) -> pd.DataFrame:
+    return pd.read_csv(p, encoding="utf-8-sig")
 
 
-def algo_legend(fig, algos):
-    """One legend below the figure, never on top of the bars."""
-    handles = [plt.Rectangle((0, 0), 1, 1, color=COLORS[a]) for a in algos]
-    fig.legend(handles, [LABELS[a] for a in algos], loc="outside lower center",
-               ncol=len(algos), fontsize=9)
+def classify(df: pd.DataFrame) -> pd.Series:
+    out = df["outcome"].astype(str).copy()
+    known = out.isin(["passed", "missed_lane", "timeout"])
+    out[~known & (df["collision"] == 1)] = "collision"
+    out[~known & (out != "collision") & (df["red_light_violation"] == 1)] = "red_light"
+    out[~known & ~out.isin(["collision", "red_light"]) & (df["teleported"] == 1)] = "teleport"
+    out[~out.isin(OUTCOMES)] = "timeout"
+    return out
 
 
-def savefig(fig, path):
-    fig.savefig(path, dpi=200)
+def load_tests(rd: Path) -> pd.DataFrame:
+    frames = []
+    for a in LEARN:
+        for p in sorted((rd / a).glob("seed_*/evaluation_episodes.csv")):
+            d = read(p)
+            d["method"], d["train_seed"] = a, int(p.parent.name.split("_")[1])
+            frames.append(d)
+    p = rd / "rule_based" / "evaluation_episodes.csv"
+    if p.exists():
+        d = read(p)
+        d["method"], d["train_seed"] = "rule_based", 0
+        frames.append(d)
+    if not frames:
+        raise SystemExit(f"未在 {rd} 找到评估结果；请先运行评估命令。")
+    df = pd.concat(frames, ignore_index=True)
+    df["result"] = classify(df)
+    df["ok"] = (df["result"] == "passed").astype(float)
+    return df
+
+
+def load_logs(rd: Path, kind: str) -> dict:
+    res = {}
+    for a in LEARN:
+        res[a] = {}
+        for p in sorted((rd / a).glob(f"seed_*/{kind}_log.csv")):
+            res[a][int(p.parent.name.split("_")[1])] = read(p)
+    return res
+
+
+def smooth(x, w):
+    return pd.Series(x).rolling(w, min_periods=1).mean().to_numpy()
+
+
+def band(ax, curves, color, label, w):
+    n = min(len(c) for c in curves)
+    arr = np.vstack([smooth(c[:n], w) for c in curves])
+    m = arr.mean(0)
+    s = arr.std(0, ddof=1) if len(curves) > 1 else np.zeros(n)
+    x = np.arange(1, n + 1)
+    ax.plot(x, m, color=color, label=label, lw=1.8)
+    ax.fill_between(x, m - s, m + s, color=color, alpha=0.15, lw=0)
+
+
+def fig_training(tr, out, w):
+    fig, axs = plt.subplots(1, 2, figsize=(13, 4.2))
+    for a in LEARN:
+        logs = list(tr[a].values())
+        if not logs:
+            continue
+        band(axs[0], [l["reward"].to_numpy() for l in logs], COLOR[a], NAME[a], w)
+        band(axs[1], [l["passed_intersection"].to_numpy() for l in logs], COLOR[a], NAME[a], w)
+    axs[0].set(title=f"训练回合奖励（{w} 回合滑动平均，均值 ± 标准差）", xlabel="训练回合", ylabel="奖励")
+    axs[1].set(title=f"训练通行比例（{w} 回合滑动平均，含探索）", xlabel="训练回合", ylabel="通行比例", ylim=(0, 1.02))
+    axs[0].legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(out / "training_curves.png", dpi=160)
     plt.close(fig)
 
 
-# --------------------------------------------------------------------------- bars
-def grouped_bars(ax, table, metric, densities, algos, ylabel, ylim=None):
-    """table = aggregate() output filtered to one route. Bars = mean, error bars = across-model std."""
-    width = 0.8 / max(len(algos), 1)
-    x = np.arange(len(densities))
-    for i, algo in enumerate(algos):
-        means, errs = [], []
-        for density in densities:
-            row = table[(table["algorithm"] == algo) & (table["density"] == density)]
-            means.append(float(row[metric].iloc[0]) if len(row) and metric in row else np.nan)
-            err = float(row[f"{metric}_std"].iloc[0]) if len(row) and f"{metric}_std" in row else np.nan
-            errs.append(0.0 if np.isnan(err) else err)
-        means_arr, errs_arr = np.asarray(means, dtype=float), np.asarray(errs, dtype=float)
-        lower = np.minimum(errs_arr, np.nan_to_num(means_arr))      # a count/time never goes below 0
-        ax.bar(x + (i - (len(algos) - 1) / 2) * width, means, width * 0.92, yerr=[lower, errs_arr],
-               capsize=2.5, color=COLORS[algo], label=LABELS[algo],
-               error_kw={"elinewidth": 1, "ecolor": MUTED})
-    ax.set_xticks(x, densities)
-    ax.set_xlabel("Traffic density")
-    ax.set_ylabel(ylabel)
-    ax.grid(axis="y", color=GRID, linewidth=0.7)
-    ax.set_axisbelow(True)
-    if ylim:
-        ax.set_ylim(*ylim)
+def fig_train_fail(tr, out, bin_=100):
+    fig, axs = plt.subplots(1, 3, figsize=(14, 4), sharey=True)
+    for ax, a in zip(axs, LEARN):
+        logs = list(tr[a].values())
+        rows = []
+        for l in logs:
+            ok = l["passed_intersection"] == 1
+            col = (l["collision"] == 1) | (l["red_light_violation"] == 1)
+            to = (l["truncated"] == 1) & ~ok
+            miss = ~ok & ~col & ~to
+            g = np.arange(len(l)) // bin_
+            rows.append(pd.DataFrame({"g": g, "超时": to, "错过车道": miss, "碰撞/闯红灯": col}).groupby("g").sum())
+        m = sum(rows) / len(rows)
+        x = np.arange(len(m)) * bin_ + bin_ / 2
+        bottom = np.zeros(len(m))
+        for c, colr in zip(["错过车道", "超时", "碰撞/闯红灯"],
+                           [OUT_COLOR["missed_lane"], OUT_COLOR["timeout"], OUT_COLOR["collision"]]):
+            ax.bar(x, m[c].to_numpy(), width=bin_ * 0.8, bottom=bottom, color=colr, label=c)
+            bottom += m[c].to_numpy()
+        ax.set_title(f"{NAME[a]}（{len(logs)} 个种子均值）")
+        ax.set_xlabel("训练回合")
+    axs[0].set_ylabel(f"每 {bin_} 回合失败次数")
+    axs[0].legend(frameon=False)
+    fig.suptitle("训练中的失败类型：超时基本消失，剩余失败以错过车道为主", y=1.02)
+    fig.tight_layout()
+    fig.savefig(out / "training_failures.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
 
 
-def plot_summary(summary, out_dir, route):
-    data = summary[summary["ego_route"] == route]
-    table = aggregate(data)
-    densities = ordered(data["density"].unique(), DENSITIES)
-    algos = algos_in(data)
-    n_models = int(table["n_models"].max()) if len(table) else 1
-    note = f" (mean ± std over {n_models} trained models)" if n_models > 1 else ""
-
-    metrics = [("mean_reward", "Mean episode reward", "Reward"),
-               ("mean_pass_time_s", "Mean pass time", "Time (s)"),
-               ("mean_stopped_steps", "Mean stopped steps", "Steps"),
-               ("mean_hard_brake_steps", "Mean hard-brake steps", "Steps")]
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
-    for ax, (metric, title, ylabel) in zip(axes.flat, metrics):
-        if metric not in table.columns or table[metric].dropna().empty:
-            ax.set_visible(False)
-            continue
-        grouped_bars(ax, table, metric, densities, algos, ylabel)
-        ax.set_title(title)
-    algo_legend(fig, algos)
-    fig.suptitle(f"Algorithm comparison — route: {route}{note}")
-    savefig(fig, out_dir / f"summary_metrics_{route}.png")
-
-    # Safety: the pass rate always gets a panel with its Wilson CI. Collision / red-light / timeout /
-    # teleport are folded into ONE failure-rate panel; if they are all zero we say so instead of
-    # drawing four empty charts.
-    fail_cols = [c for c in ("collision_rate", "red_violation_rate", "timeout_rate", "teleport_rate")
-                 if c in data.columns]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.6), constrained_layout=True)
-    width = 0.8 / max(len(algos), 1)
-    x = np.arange(len(densities))
-    pooled = data.groupby(["algorithm", "density"])
-    for i, algo in enumerate(algos):
-        vals, lows, highs = [], [], []
-        for density in densities:
-            if (algo, density) in pooled.groups:
-                g = pooled.get_group((algo, density))
-                total = int(g["episodes"].sum())
-                hits = int(round(float((g["safe_pass_rate"] * g["episodes"]).sum())))
-                lo, hi = wilson_interval(hits, total)       # pooled over trained models
-                vals.append(hits / total)
-                lows.append(lo)
-                highs.append(hi)
-            else:
-                vals.append(np.nan); lows.append(np.nan); highs.append(np.nan)
-        vals, lows, highs = map(np.asarray, (vals, lows, highs))
-        pos = x + (i - (len(algos) - 1) / 2) * width
-        ax1.bar(pos, vals, width * 0.92, color=COLORS[algo], label=LABELS[algo],
-                yerr=[np.clip(vals - lows, 0, None), np.clip(highs - vals, 0, None)],
-                capsize=2.5, error_kw={"elinewidth": 1, "ecolor": MUTED})
-    ax1.set_xticks(x, densities)
-    ax1.set_ylim(0, 1.05)
-    ax1.set_title("Safe pass rate (bars: rate, whiskers: 95% Wilson CI)")
-    ax1.set_xlabel("Traffic density")
-    ax1.set_ylabel("Rate")
-    ax1.grid(axis="y", color=GRID, linewidth=0.7)
-    ax1.set_axisbelow(True)
-    algo_legend(fig, algos)
-
-    fail = data.copy()
-    fail["failure_rate"] = fail[fail_cols].fillna(0).sum(axis=1).clip(upper=1.0) if fail_cols else 0.0
-    ftable = (fail.groupby(["algorithm", "density"])["failure_rate"].mean().reset_index())
-    if float(ftable["failure_rate"].max() if len(ftable) else 0.0) == 0.0:
-        ax2.axis("off")
-        ax2.text(0.5, 0.55, "No failures in any evaluated episode\n"
-                 "(collision, red-light violation, timeout, teleport = 0)\n\n"
-                 "Safety is at its ceiling here, so algorithms cannot be\n"
-                 "separated by safety. Compare efficiency (pass time,\n"
-                 "stops, hard braking) or use the extreme-density stress test.",
-                 ha="center", va="center", fontsize=10, color=MUTED, transform=ax2.transAxes)
-    else:
-        for i, algo in enumerate(algos):
-            vals = [float(ftable[(ftable.algorithm == algo) & (ftable.density == d)]["failure_rate"].mean())
-                    if len(ftable[(ftable.algorithm == algo) & (ftable.density == d)]) else np.nan
-                    for d in densities]
-            ax2.bar(x + (i - (len(algos) - 1) / 2) * width, vals, width * 0.92,
-                    color=COLORS[algo], label=LABELS[algo])
-        ax2.set_xticks(x, densities)
-        ax2.set_title("Failure rate (collision + red light + timeout + teleport)")
-        ax2.set_xlabel("Traffic density")
-        ax2.set_ylabel("Rate")
-        ax2.grid(axis="y", color=GRID, linewidth=0.7)
-        ax2.set_axisbelow(True)
-    fig.suptitle(f"Safety and outcome — route: {route}")
-    savefig(fig, out_dir / f"safety_rates_{route}.png")
+def fig_validation(va, out):
+    fig, axs = plt.subplots(1, 3, figsize=(14, 3.8), sharey=True)
+    for ax, a in zip(axs, LEARN):
+        for s, l in sorted(va[a].items()):
+            ax.plot(l["episode"], l["pass_rate"], marker="o", ms=3, lw=1.2, label=f"seed {s}")
+            b = l[l["is_best"] == 1]
+            if len(b):
+                last = b.iloc[-1]
+                ax.scatter([last["episode"]], [last["pass_rate"]], marker="*", s=120, zorder=5, color="k")
+        ax.set(title=NAME[a], xlabel="训练回合", ylim=(0, 1.05))
+        ax.legend(frameon=False, fontsize=8, loc="lower right")
+    axs[0].set_ylabel("验证通行率")
+    fig.suptitle("验证集通行率（黑色星标为最终选中的最佳 checkpoint）", y=1.02)
+    fig.tight_layout()
+    fig.savefig(out / "validation_curves.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
 
 
-def plot_tradeoff(summary, out_dir, route):
-    table = aggregate(summary[summary["ego_route"] == route])
-    need = {"mean_pass_time_s", "mean_hard_brake_steps"}
-    if table.empty or not need.issubset(table.columns):
-        return
-    fig, ax = plt.subplots(figsize=(8, 5.5), constrained_layout=True)
-    for algo in algos_in(table):
-        sub = table[table["algorithm"] == algo]
-        for _, row in sub.iterrows():
-            ax.errorbar(row["mean_pass_time_s"], row["mean_hard_brake_steps"],
-                        xerr=None if np.isnan(row.get("mean_pass_time_s_std", np.nan)) else row["mean_pass_time_s_std"],
-                        yerr=None if np.isnan(row.get("mean_hard_brake_steps_std", np.nan)) else row["mean_hard_brake_steps_std"],
-                        fmt=MARKERS.get(row["density"], "o"), color=COLORS[algo],
-                        markersize=MARKER_SIZE[algo], markeredgecolor="#fcfcfb", markeredgewidth=1.5,
-                        ecolor=GRID, capsize=2, zorder=5 - ALGORITHMS.index(algo) * 0.5)
-    handles = [plt.Line2D([], [], marker="o", linestyle="", color=COLORS[a], label=LABELS[a])
-               for a in algos_in(table)]
-    handles += [plt.Line2D([], [], marker=MARKERS[d], linestyle="", color=MUTED, label=d)
-                for d in ordered(table["density"].unique(), DENSITIES)]
-    ax.legend(handles=handles, fontsize=8, ncol=2)
-    ax.set_xlabel("Mean pass time (s)   ← faster")
-    ax.set_ylabel("Mean hard-brake steps   ← smoother")
-    ax.set_title(f"Efficiency vs. comfort — route: {route} (lower-left is better)")
-    ax.grid(color=GRID, linewidth=0.7)
-    savefig(fig, out_dir / f"tradeoff_{route}.png")
+def fig_test(df, per_seed, out):
+    fig, axs = plt.subplots(1, 3, figsize=(14, 4.2))
+    x = np.arange(len(ALGOS))
+    g = df.groupby("method")
+    rate = g.ok.mean().reindex(ALGOS)
+    n = g.size().reindex(ALGOS)
+    ci = np.array([wilson(int(round(r * k)), int(k)) for r, k in zip(rate, n)])
+    axs[0].bar(x, rate, color=[COLOR[a] for a in ALGOS], yerr=[rate - ci[:, 0], ci[:, 1] - rate], capsize=4, width=0.6)
+    for i, a in enumerate(ALGOS):
+        ps = per_seed[per_seed.method == a].safe_pass_rate
+        if a != "rule_based":
+            axs[0].scatter(np.full(len(ps), i) + np.linspace(-0.12, 0.12, len(ps)), ps, color="k", s=14, zorder=5)
+        axs[0].text(i, 1.035, f"{rate[a] * 100:.1f}%", ha="center", fontsize=9)
+    axs[0].set(title="测试安全通行率（柱=合并，点=各训练种子，须=Wilson 95%）", ylim=(0, 1.1))
+    t = df[df.ok == 1].groupby("method").pass_time_s.mean().reindex(ALGOS)
+    axs[1].bar(x, t, color=[COLOR[a] for a in ALGOS], width=0.6)
+    axs[1].set_title("成功回合平均通行时间 / 秒")
+    lc = g.lane_changes_completed.mean().reindex(ALGOS)
+    axs[2].bar(x, lc, color=[COLOR[a] for a in ALGOS], width=0.6)
+    axs[2].set_title("每回合完成换道次数")
+    for ax in axs:
+        ax.set_xticks(x, [NAME[a] for a in ALGOS], rotation=15)
+    axs[0].title.set_fontsize(9)
+    fig.tight_layout()
+    fig.savefig(out / "test_comparison.png", dpi=160)
+    plt.close(fig)
 
 
-def plot_episode_distributions(episodes, out_dir, route):
-    data = episodes[episodes["ego_route"] == route]
-    densities = ordered(data["density"].unique(), DENSITIES)
-    if not densities:
-        return
-    for metric, title, ylabel in (("reward", "Episode reward distribution", "Reward"),
-                                  ("pass_time_s", "Successful pass-time distribution", "Time (s)")):
-        if metric not in data.columns:
-            continue
-        fig, axes = plt.subplots(1, len(densities), figsize=(4.6 * len(densities), 4.5),
-                                 constrained_layout=True, squeeze=False)
-        for ax, density in zip(axes[0], densities):
-            subset = data[data["density"] == density]
-            labels, values = [], []
-            for algo in ALGORITHMS:
-                vals = pd.to_numeric(subset.loc[subset["algorithm"] == algo, metric],
-                                     errors="coerce").dropna().to_numpy()
-                if len(vals):
-                    labels.append(algo)
-                    values.append(vals)
-            if values:
-                box = ax.boxplot(values, showmeans=True, patch_artist=True,
-                                 medianprops={"color": INK}, meanprops={"markerfacecolor": INK,
-                                                                         "markeredgecolor": INK})
-                for patch, algo in zip(box["boxes"], labels):
-                    patch.set_facecolor(COLORS[algo]); patch.set_alpha(0.85)
-                ax.set_xticks(range(1, len(labels) + 1), [LABELS[a] for a in labels])
-            ax.set_title(density)
-            ax.set_ylabel(ylabel)
-            ax.tick_params(axis="x", rotation=25)
-            ax.grid(axis="y", color=GRID, linewidth=0.7)
-        fig.suptitle(f"{title} — route: {route} (pooled over trained models)")
-        savefig(fig, out_dir / f"{metric}_boxplot_{route}.png")
+def fig_failure(df, out):
+    fig, axs = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw={"width_ratios": [1.3, 1]})
+    ct = df.groupby(["method", "result"]).size().unstack(fill_value=0).reindex(ALGOS).fillna(0)
+    ct = ct.reindex(columns=[c for c in OUTCOMES if c in ct.columns])
+    pct = ct.div(ct.sum(axis=1), axis=0) * 100
+    left = np.zeros(len(ALGOS))
+    for c in pct.columns:
+        axs[0].barh([NAME[a] for a in ALGOS], pct[c], left=left, color=OUT_COLOR[c], label=c)
+        for i, v in enumerate(pct[c]):
+            if v >= 4:
+                axs[0].text(left[i] + v / 2, i, f"{v:.1f}%", ha="center", va="center", fontsize=8, color="white")
+        left += pct[c].to_numpy()
+    axs[0].invert_yaxis()
+    axs[0].set(title="测试结局构成（%）", xlim=(0, 100))
+    axs[0].legend(frameon=False, ncol=3, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.1))
+    fail = df[df.ok == 0]
+    piv = (fail.groupby(["method", "ego_route"]).size().unstack(fill_value=0)
+           .reindex(index=LEARN, columns=ROUTE_ORDER, fill_value=0))
+    xx = np.arange(len(LEARN))
+    for k, r in enumerate(ROUTE_ORDER):
+        axs[1].bar(xx + (k - 1) * 0.27, piv[r], 0.27, label=r)
+        for i, v in enumerate(piv[r]):
+            axs[1].text(i + (k - 1) * 0.27, v + 0.3, str(int(v)), ha="center", fontsize=8)
+    axs[1].set_xticks(xx, [NAME[a] for a in LEARN])
+    axs[1].set(title="失败次数：算法 x 目标出口")
+    axs[1].legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out / "failure_breakdown.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
 
 
-def plot_action_distribution(summary, out_dir, route):
-    cols = [f"action_{i}_ratio" for i in range(5)]
-    if not set(cols).issubset(summary.columns):
-        return
-    data = summary[summary["ego_route"] == route]
-    palette = ["#e34948", "#eda100", "#c3c2b7", "#1baf7a", "#2a78d6"]   # brake -> accelerate
-    names = ["-3.0 m/s²", "-1.0 m/s²", "0.0 m/s²", "+1.0 m/s²", "+2.0 m/s²"]
-    for density in ordered(data["density"].unique(), DENSITIES):
-        subset = data[data["density"] == density].groupby("algorithm")[cols].mean()
-        subset = subset.reindex(algos_in(data))
-        if subset.empty:
-            continue
-        fig, ax = plt.subplots(figsize=(9, 5), constrained_layout=True)
-        bottom = np.zeros(len(subset))
-        for col, color, name in zip(cols, palette, names):
-            ax.bar([LABELS[a] for a in subset.index], subset[col].to_numpy(), bottom=bottom,
-                   color=color, edgecolor="#fcfcfb", linewidth=1.5, label=name)
-            bottom += subset[col].to_numpy()
-        ax.set_title(f"Action distribution — {density} — {route}")
-        ax.set_ylabel("Action ratio")
-        ax.set_ylim(0, 1)
-        ax.legend(title="Requested acceleration", fontsize=8, bbox_to_anchor=(1.01, 1), loc="upper left")
-        ax.grid(axis="y", color=GRID, linewidth=0.7)
-        ax.set_axisbelow(True)
-        savefig(fig, out_dir / f"action_distribution_{density}_{route}.png")
+def fig_scenario(df, out):
+    cols = [(d, r) for d in DENS_ORDER for r in ROUTE_ORDER]
+    mat = np.full((len(ALGOS), len(cols)), np.nan)
+    for i, a in enumerate(ALGOS):
+        for j, (d, r) in enumerate(cols):
+            g = df[(df.method == a) & (df.density == d) & (df.ego_route == r)]
+            if len(g):
+                mat[i, j] = g.ok.mean()
+    fig, ax = plt.subplots(figsize=(10, 3.6))
+    im = ax.imshow(mat, vmin=0.5, vmax=1.0, cmap="YlGn", aspect="auto")
+    ax.set_xticks(range(len(cols)), [f"{d}\n{r}" for d, r in cols], fontsize=8)
+    ax.set_yticks(range(len(ALGOS)), [NAME[a] for a in ALGOS])
+    for i in range(mat.shape[0]):
+        for j in range(mat.shape[1]):
+            if not np.isnan(mat[i, j]):
+                ax.text(j, i, f"{mat[i, j] * 100:.0f}", ha="center", va="center", fontsize=9)
+    ax.set_title("分场景安全通行率 / %（密度 x 目标出口；色阶下限 50%）")
+    fig.colorbar(im, ax=ax, fraction=0.025)
+    fig.tight_layout()
+    fig.savefig(out / "scenario_comparison.png", dpi=160)
+    plt.close(fig)
 
 
-def plot_route_generalization(summary, out_dir, density):
-    data = summary[summary["density"] == density]
-    routes = ordered(data["ego_route"].unique(), ROUTES)
-    if len(routes) < 2:
-        print(f"[INFO] 只有一条路线的评估结果，跳过 route_generalization.png"
-              f"（用 --route all 评估后再画）。")
-        return
-    table = aggregate(data)
-    algos = algos_in(data)
-    metrics = [("mean_reward", "Mean episode reward", "Reward"),
-               ("mean_pass_time_s", "Mean pass time", "Time (s)"),
-               ("mean_hard_brake_steps", "Mean hard-brake steps", "Steps")]
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), constrained_layout=True)
-    width = 0.8 / len(algos)
-    x = np.arange(len(routes))
-    for ax, (metric, title, ylabel) in zip(axes, metrics):
-        for i, algo in enumerate(algos):
-            means, errs = [], []
-            for route in routes:
-                row = table[(table.algorithm == algo) & (table.ego_route == route)]
-                means.append(float(row[metric].iloc[0]) if len(row) else np.nan)
-                e = float(row[f"{metric}_std"].iloc[0]) if len(row) else np.nan
-                errs.append(0.0 if np.isnan(e) else e)
-            means_arr, errs_arr = np.asarray(means, dtype=float), np.asarray(errs, dtype=float)
-            lower = np.minimum(errs_arr, np.nan_to_num(means_arr))
-            ax.bar(x + (i - (len(algos) - 1) / 2) * width, means, width * 0.92, yerr=[lower, errs_arr],
-                   capsize=2.5, color=COLORS[algo], label=LABELS[algo],
-                   error_kw={"elinewidth": 1, "ecolor": MUTED})
-        ax.set_xticks(x, routes)
-        ax.set_xlabel("Ego route")
-        ax.set_ylabel(ylabel)
-        ax.set_title(title)
-        ax.grid(axis="y", color=GRID, linewidth=0.7)
-        ax.set_axisbelow(True)
-    algo_legend(fig, algos)
-    fig.suptitle(f"Straight / left / right comparison — density: {density}")
-    savefig(fig, out_dir / "route_generalization.png")
+def tables(df, out):
+    cnt = lambda r: (lambda s: int((s == r).sum()))
+    ps = df.groupby(["method", "train_seed"]).agg(
+        episodes=("ok", "size"), safe_pass_rate=("ok", "mean"),
+        missed_lane=("result", cnt("missed_lane")), timeout=("result", cnt("timeout")),
+        mean_reward=("reward", "mean"), lane_changes=("lane_changes_completed", "mean")).reset_index()
+    ps.to_csv(out / "per_training_seed.csv", index=False, encoding="utf-8-sig")
+    rows = []
+    for a in ALGOS:
+        g = df[df.method == a]
+        k, n = int(g.ok.sum()), len(g)
+        lo, hi = wilson(k, n)
+        sub = ps[ps.method == a].safe_pass_rate
+        rows.append({"method": a, "episodes": n, "safe_pass": k, "safe_pass_rate": k / n,
+                     "ci95_low": lo, "ci95_high": hi,
+                     "seed_mean": sub.mean(), "seed_std": sub.std(ddof=1) if len(sub) > 1 else np.nan,
+                     "missed_lane": int((g.result == "missed_lane").sum()),
+                     "timeout": int((g.result == "timeout").sum()),
+                     "collision": int((g.result == "collision").sum()),
+                     "red_light": int((g.result == "red_light").sum()),
+                     "teleport": int((g.result == "teleport").sum()),
+                     "mean_reward": g.reward.mean(),
+                     "mean_pass_time_s": g[g.ok == 1].pass_time_s.mean(),
+                     "lane_changes": g.lane_changes_completed.mean()})
+    comp = pd.DataFrame(rows)
+    comp.to_csv(out / "comparison.csv", index=False, encoding="utf-8-sig")
+    df.groupby(["method", "density", "ego_route"]).agg(
+        episodes=("ok", "size"), safe_pass_rate=("ok", "mean"),
+        missed_lane=("result", cnt("missed_lane")), timeout=("result", cnt("timeout")),
+        mean_reward=("reward", "mean")).reset_index().to_csv(out / "per_scenario.csv", index=False, encoding="utf-8-sig")
+    keep = [c for c in ["method", "train_seed", "density", "ego_route", "episode", "seed", "outcome", "steps",
+                        "end_remaining_m", "lane_change_attempts", "lane_changes_completed"] if c in df.columns]
+    df[df.ok == 0][keep].to_csv(out / "failures.csv", index=False, encoding="utf-8-sig")
+    return comp, ps
 
 
-# --------------------------------------------------------------------------- training
-def smooth(values, window):
-    return pd.Series(pd.to_numeric(values, errors="coerce")).rolling(window, min_periods=1).mean().to_numpy()
-
-
-def curve_with_band(ax, frames, column, window, color, label):
-    """frames: list of per-seed DataFrames. Draws the mean curve and a ±std band if there are >= 2."""
-    curves = []
-    for frame in frames:
-        frame = frame.sort_values("episode")
-        if column in frame.columns and frame[column].notna().any():
-            curves.append(pd.Series(smooth(frame[column], window), index=frame["episode"].to_numpy()))
-    if not curves:
-        return False
-    stacked = pd.concat(curves, axis=1)
-    mean = stacked.mean(axis=1)
-    ax.plot(mean.index, mean.to_numpy(), color=color, label=label, linewidth=1.8)
-    if stacked.shape[1] > 1:
-        std = stacked.std(axis=1, ddof=1).fillna(0)
-        ax.fill_between(mean.index, (mean - std).to_numpy(), (mean + std).to_numpy(),
-                        color=color, alpha=0.18, linewidth=0)
-    return True
-
-
-def plot_training(training, out_dir, window=20):
-    if training.empty or "episode" not in training.columns or "reward" not in training.columns:
-        print("[INFO] 未发现可绘制的训练日志。")
-        return
-    algos = ordered(training["algorithm"].unique(), ALGORITHMS)
-    per_algo = {a: [g for _, g in training[training.algorithm == a].groupby(
-        training["train_seed"].fillna(-1))] for a in algos}
-    n_seeds = max(len(v) for v in per_algo.values())
-    band = f"mean ± std over {n_seeds} training seeds" if n_seeds > 1 else "single training seed"
-
-    for column, title, ylabel, fname in (
-            ("reward", f"Training reward ({window}-episode moving average, {band})", "Reward",
-             "training_reward_curves.png"),
-            ("steps", f"Episode length in steps ({window}-episode moving average, {band})", "Steps",
-             "training_steps_curves.png"),
-            ("loss", f"Training loss ({window}-episode moving average, {band})", "Smooth-L1 loss",
-             "training_loss_curves.png")):
-        fig, ax = plt.subplots(figsize=(10, 5), constrained_layout=True)
-        drawn = False
-        for algo in algos:
-            drawn |= curve_with_band(ax, per_algo[algo], column, window, COLORS[algo], LABELS[algo])
-        if not drawn:
-            plt.close(fig)
-            continue
-        ax.set_title(title)
-        ax.set_xlabel("Episode")
-        ax.set_ylabel(ylabel)
-        ax.grid(color=GRID, linewidth=0.7)
-        ax.legend()
-        if column == "steps":
-            ax.text(0.99, 0.97, "Each extra step costs ≈0.05–0.06 reward, so shorter episodes score higher",
-                    transform=ax.transAxes, ha="right", va="top", fontsize=8, color=MUTED)
-        savefig(fig, out_dir / fname)
-
-    # epsilon: it is a hyper-parameter schedule, not a result. If every algorithm shares the same
-    # schedule the curves coincide, so draw ONE line instead of three hidden ones.
-    if "epsilon" in training.columns:
-        curves = {}
-        for algo in algos:
-            first = per_algo[algo][0].sort_values("episode")
-            if first["epsilon"].notna().any():
-                curves[algo] = first.set_index("episode")["epsilon"]
-        if curves:
-            fig, ax = plt.subplots(figsize=(10, 4.6), constrained_layout=True)
-            base_name = next(iter(curves))
-            identical = all(len(c) == len(curves[base_name]) and
-                            np.allclose(c.to_numpy(), curves[base_name].to_numpy(), atol=1e-4)
-                            for c in curves.values())
-            if identical:
-                c = curves[base_name]
-                ax.plot(c.index, c.to_numpy(), color=INK, linewidth=2,
-                        label="All learning algorithms (identical schedule)")
-            else:
-                for algo, c in curves.items():
-                    ax.plot(c.index, c.to_numpy(), color=COLORS[algo], linewidth=1.8, label=LABELS[algo])
-            floor = min(float(c.min()) for c in curves.values())
-            ax.axhline(floor, color=MUTED, linewidth=0.8, linestyle=":")
-            ax.text(0.99, 0.5, f"final epsilon = {floor:.3f}", transform=ax.transAxes, ha="right",
-                    fontsize=8, color=MUTED)
-            ax.set_title("Exploration rate ε during training (probability of a random action)")
-            ax.set_xlabel("Episode")
-            ax.set_ylabel("Epsilon")
-            ax.grid(color=GRID, linewidth=0.7)
-            ax.legend()
-            savefig(fig, out_dir / "training_epsilon_curves.png")
-
-
-# --------------------------------------------------------------------------- main
 def main():
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--algorithms", nargs="+", default=list(ALGORITHMS), choices=list(ALGORITHMS))
-    parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
-    parser.add_argument("--out", type=Path, default=ROOT / "results" / "figures")
-    parser.add_argument("--route", choices=(*ROUTES, "all"), default="all",
-                        help="route(s) to plot; 'all' = every route present in the data")
-    parser.add_argument("--train-seed", type=int, default=None,
-                        help="plot only the model trained with this seed (default: all seeds)")
-    parser.add_argument("--route-density", default="medium",
-                        help="density used in route_generalization.png")
-    parser.add_argument("--smooth-window", type=int, default=20,
-                        help="moving-average window (episodes) of the training curves")
-    args = parser.parse_args()
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    summary, episodes, training = read_data(args.results_dir, args.algorithms, args.train_seed)
-    available = ordered(summary["ego_route"].dropna().unique(), ROUTES)
-    if args.route == "all":
-        routes = available
-    elif args.route in available:
-        routes = [args.route]
-    else:
-        raise SystemExit(
-            f"评估结果中没有 route={args.route}（现有路线：{available or '无'}）。\n"
-            f"请先评估：python -m evaluation.evaluate_<algo> --route {args.route}\n"
-            f"（新版评估会把结果合并保存，不会覆盖其他路线。）")
-    for route in routes:
-        plot_summary(summary, args.out, route)
-        plot_tradeoff(summary, args.out, route)
-        plot_episode_distributions(episodes, args.out, route)
-        plot_action_distribution(summary, args.out, route)
-    plot_route_generalization(summary, args.out, args.route_density)
-    plot_training(training, args.out, args.smooth_window)
-    print(f"图表已保存到：{args.out}（路线：{routes}）")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--results-dir", default=str(ROOT / "results"))
+    ap.add_argument("--out", default=None, help="默认 <results-dir>/figures")
+    ap.add_argument("--smooth-window", type=int, default=50)
+    a = ap.parse_args()
+    rd = Path(a.results_dir)
+    out = Path(a.out) if a.out else rd / "figures"
+    out.mkdir(parents=True, exist_ok=True)
+    setup_font()
+    df = load_tests(rd)
+    comp, ps = tables(df, out)
+    fig_test(df, ps, out)
+    fig_failure(df, out)
+    fig_scenario(df, out)
+    tr, va = load_logs(rd, "training"), load_logs(rd, "validation")
+    fig_training(tr, out, a.smooth_window)
+    fig_train_fail(tr, out)
+    fig_validation(va, out)
+    print(comp.round(4).to_string(index=False))
+    print(f"图表和 CSV 已写入 {out}")
 
 
 if __name__ == "__main__":

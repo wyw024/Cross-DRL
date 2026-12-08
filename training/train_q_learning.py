@@ -4,15 +4,13 @@
 
 在项目根目录运行：
     python -m training.train_q_learning
-    python -m training.train_q_learning --seeds 42 43 44 --episodes 600
+    python -m training.train_q_learning --seeds 42 43 44 --episodes 800
 
 每个训练种子 S 的输出：
-    models/q_learning/seed_<S>/q_table.npz       最终 Q-table（评估默认使用它）
-    models/q_learning/seed_<S>/best_q_table.npz  单回合奖励最高时的 Q-table（仅供参考，噪声大）
+    models/q_learning/seed_<S>/q_table.npz           最后一回合的 Q-table
+    models/q_learning/seed_<S>/best_val_q_table.npz  验证通行率最高的 Q-table（评估默认使用它）
     results/q_learning/seed_<S>/training_log.csv
-
-复现 v1 设置（单一密度、仅直行）：
-    python -m training.train_q_learning --density medium --routes straight --episodes 300 --epsilon-decay 0.995
+    results/q_learning/seed_<S>/validation_log.csv
 """
 
 import argparse
@@ -21,7 +19,8 @@ from pathlib import Path
 
 from algorithms.q_learning import QLearningAgent
 from training.common import (DENSITY_CHOICES, ROUTES, ScenarioSampler, describe_schedule,
-                             env_seed, resolve_epsilon_decay)
+                             env_seed, resolve_epsilon_decay,
+                             Validator, add_common_args, check_common_args, route_weights)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,9 +33,8 @@ def train_one_seed(args, train_seed):
     # Imported here so that --help works without SUMO_HOME.
     from environment.sumo_env import IntersectionEnv
 
-    experiment_name = "q_learning_lane" if args.lane_change else "q_learning"
-    model_dir = ROOT / "models" / experiment_name / f"seed_{train_seed}"
-    result_dir = ROOT / "results" / experiment_name / f"seed_{train_seed}"
+    model_dir = ROOT / "models" / "q_learning" / f"seed_{train_seed}"
+    result_dir = ROOT / "results" / "q_learning" / f"seed_{train_seed}"
     model_dir.mkdir(parents=True, exist_ok=True)
     result_dir.mkdir(parents=True, exist_ok=True)
 
@@ -44,22 +42,19 @@ def train_one_seed(args, train_seed):
                                   args.episodes, args.epsilon_reach)
     agent = QLearningAgent(learning_rate=args.learning_rate, gamma=args.gamma,
                            epsilon=args.epsilon, epsilon_min=args.epsilon_min,
-                           epsilon_decay=decay, seed=train_seed,
-                           lane_change_control=args.lane_change,
-                           action_count=15 if args.lane_change else 5)
-    sampler = ScenarioSampler(args.density, args.routes, train_seed)
+                           epsilon_decay=decay, seed=train_seed)
+    sampler = ScenarioSampler(args.density, args.routes, train_seed, route_weights(args))
     first_density = args.density if args.density in ("low", "medium", "high", "extreme") else "medium"
     env = IntersectionEnv(render_mode="human" if args.gui else None,
                           max_steps=args.max_steps, traffic_density=first_density,
-                          gui_delay_ms=args.gui_delay,
-                          lane_change_control=args.lane_change,
-                          randomize_ego_spawn=args.lane_change)
+                          gui_delay_ms=args.gui_delay)
     print(f"[q_learning | train seed {train_seed}] density={args.density} "
           f"routes={list(args.routes)} episodes={args.episodes}\n  "
           + describe_schedule(decay, args.epsilon, args.epsilon_min, args.episodes))
 
     log_path = result_dir / "training_log.csv"
-    best_reward = float("-inf")
+    validator = Validator(args.val_interval, args.val_episodes,
+                          result_dir / "validation_log.csv", model_dir / "best_val_q_table.npz")
     try:
         with open(log_path, "w", newline="", encoding="utf-8-sig") as csv_file:
             writer = csv.DictWriter(csv_file, fieldnames=FIELDS)
@@ -75,7 +70,7 @@ def train_one_seed(args, train_seed):
                     next_observation, reward, terminated, truncated, next_info = env.step(action)
                     agent.learn(observation=observation, action=action, reward=reward,
                                 next_observation=next_observation, terminated=terminated,
-                                truncated=truncated)
+                                truncated=truncated, next_mask=next_info.get("action_mask"))
                     observation, info = next_observation, next_info
                     total_reward += reward
                     steps += 1
@@ -99,9 +94,7 @@ def train_one_seed(args, train_seed):
                 })
                 csv_file.flush()
 
-                if total_reward > best_reward:
-                    best_reward = total_reward
-                    agent.save(model_dir / "best_q_table.npz")
+                validator.step(episode, args.episodes, env, agent)
                 if episode % args.save_interval == 0:
                     agent.save(model_dir / "q_table.npz")
                 if episode % 10 == 0 or episode == 1:
@@ -113,7 +106,7 @@ def train_one_seed(args, train_seed):
         env.close()
 
     print(f"\n训练结束（种子 {train_seed}）\n训练记录：{log_path}\n"
-          f"最终模型：{model_dir / 'q_table.npz'}\n最高单回合奖励：{best_reward:.2f}")
+          f"最终模型：{model_dir / 'q_table.npz'}")
     return model_dir / "q_table.npz"
 
 
@@ -127,7 +120,7 @@ def build_parser():
     parser.add_argument("--seeds", type=int, nargs="+", default=[42],
                         help="训练随机种子，每个种子独立训练一次（默认 42）")
     parser.add_argument("--seed", type=int, default=None, help="单个训练种子的简写")
-    parser.add_argument("--episodes", type=int, default=600)
+    parser.add_argument("--episodes", type=int, default=800)
     parser.add_argument("--max-steps", type=int, default=300)
     parser.add_argument("--density", choices=DENSITY_CHOICES, default="mixed",
                         help="训练交通密度；mixed 表示每回合在 low/medium/high 中随机抽取")
@@ -142,15 +135,15 @@ def build_parser():
     parser.add_argument("--epsilon-reach", type=float, default=0.7)
     parser.add_argument("--save-interval", type=int, default=25)
     parser.add_argument("--gui", action="store_true")
-    parser.add_argument("--lane-change", action="store_true",
-                        help="train the 13D goal-conditioned, 15-action lane-change task")
     parser.add_argument("--gui-delay", type=int, default=200)
+    add_common_args(parser)
     return parser
 
 
 def parse_args(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+    check_common_args(parser, args)
     if args.seed is not None:
         args.seeds = [args.seed]
     if args.episodes <= 0 or args.max_steps <= 0 or args.save_interval <= 0:

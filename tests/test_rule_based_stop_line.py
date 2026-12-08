@@ -11,9 +11,7 @@ class RuleBasedStopLineTest(unittest.TestCase):
         for seed in (42, 43, 44):
             with self.subTest(seed=seed):
                 env = IntersectionEnv(
-                    traffic_density="low", ego_route="straight",
-                    lane_change_control=True, randomize_ego_spawn=True,
-                )
+                    traffic_density="low", ego_route="straight")
                 agent = RuleBasedAgent()
                 try:
                     observation, info = env.reset(
