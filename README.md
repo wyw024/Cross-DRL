@@ -221,7 +221,7 @@ python -m evaluation.evaluate_dqn --algorithm double_dqn --all-seeds --episodes 
 python -m evaluation.evaluate_rule_based --episodes 20 --seed 3000
 ```
 
-结果写入 `evaluation_episodes.csv`（逐回合）和 `evaluation_summary.csv`（按密度和出口汇总，含 Wilson 95% 区间）；新结果与文件中其他（密度，出口）行合并，`--overwrite` 整体替换。`--density` 可选 `low/medium/high/all/all+extreme`，`--route` 可选 `straight/left/right/all`。同一测试场景在不同训练种子间重复使用，540 次评估不是 540 个独立场景。Q-learning 贪心决策遇到并列最大值时用随机数打破平局，因此逐回合结果与评估顺序有关；按上述命令的完整顺序运行可得到与 `results/` 相同的结果。
+结果写入 `evaluation_episodes.csv`（逐回合）和 `evaluation_summary.csv`（按密度和出口汇总，含 Wilson 95% 区间）；新结果与文件中其他（密度，出口）行合并，`--overwrite` 整体替换。重新训练某个模型后，请对该算法加 `--overwrite` 重新评估；旧记录与新记录混在同一文件里时，`visualization.plot_results` 会报错提示。`--density` 可选 `low/medium/high/all/all+extreme`，`--route` 可选 `straight/left/right/all`。同一测试场景在不同训练种子间重复使用，540 次评估不是 540 个独立场景。Q-learning 贪心决策遇到并列最大值时用随机数打破平局，因此逐回合结果与评估顺序有关；按上述命令的完整顺序运行可得到与 `results/` 相同的结果。
 
 ## 11. 评价指标
 
@@ -263,23 +263,37 @@ python -m visualization.plot_results
 
 ![训练曲线](results/figures/training_curves.png)
 
-三种算法的训练奖励都从约 10–19 上升到 34–51，通行比例从约 0.6 升到 0.8–0.95，说明学习有效。Double DQN 和 DQN 在后期高于 Q-learning（最后 100 回合通行比例：Q-learning 0.78–0.88，DQN 0.89–0.93，Double DQN 0.91–0.95）。曲线到 800 回合仍有波动，未见明确的收敛平台。训练通行比例含 ε 探索，应与关闭探索的测试结果分开解读。
+三种算法的训练奖励（50 回合滑动平均）都从约 11–17 上升到 38–47，通行比例从约 0.6 升到 0.8–0.95，说明学习有效。Double DQN 和 DQN 在后期高于 Q-learning（最后 100 回合通行比例：Q-learning 0.78–0.88，DQN 0.89–0.93，Double DQN 0.91–0.96）。曲线到 800 回合仍有波动，未见明确的收敛平台。训练通行比例含 ε 探索，应与关闭探索的测试结果分开解读。
 
 ![训练中的失败类型](results/figures/training_failures.png)
 
-训练中几乎没有超时和碰撞，失败几乎全是错过换道，且每 100 回合的次数随训练从约 40 降到 5–12（Q-learning 仍有 12–22），说明动作屏蔽、势函数塑形和终止惩罚抑制了停滞类失败，剩余难点是及时换到目标车道。
+训练中几乎没有超时和碰撞，失败几乎全是错过换道，且每 100 回合的次数随训练从约 40 降到 4–11（Q-learning 仍有 12–22），说明动作屏蔽、势函数塑形和终止惩罚抑制了停滞类失败，剩余难点是及时换到目标车道。
 
 ### 12.3 验证曲线
 
 ![验证曲线](results/figures/validation_curves.png)
 
-DQN 在多个检查点的验证通行率达到 1.0，但并不稳定：种子 44 在第 750 回合为 1.0，第 800 回合却降到 0.69，因此按验证结果选最佳检查点而不是直接取最后一个模型是必要的。Double DQN 三个种子在约 500 回合后都稳定在 1.0。Q-learning 最高只有 0.93，种子 43、44 在末期还有回落。Double DQN 种子 42 的验证间隔为 100 回合（图中点更稀疏），其余运行为 50 回合。
+DQN 在多个检查点的验证通行率达到 1.0，但并不稳定：种子 44 在第 750 回合为 1.0，第 800 回合却降到 0.69，因此按验证结果选最佳检查点而不是直接取最后一个模型是必要的。Double DQN 三个种子在约 600 回合后基本稳定在 1.0，只有种子 42 在第 750、800 回合回落到 0.96。Q-learning 最高只有 0.93，种子 43、44 在末期还有回落。九个模型均每 50 回合验证一次，共 16 个验证点。
 
 ### 12.4 测试比较
 
 ![测试比较](results/figures/test_comparison.png)
 
-Q-learning 的通行率最低（91.3%），成功回合的平均通行时间最长（43.0 s，DQN 32.3 s、Double DQN 32.7 s、规则基线 34.4 s），每回合换道次数也最多（1.78 次，规则基线 0.33，DQN 0.77，Double DQN 1.19），说明表格方法的决策更犹豫、换道更不精准。DQN 与 Double DQN 的通行时间不高于规则基线，但通行时间只统计成功回合，且规则基线 100% 通行，不能据此说学习方法更优。
+Q-learning 的通行率最低（91.3%），成功回合的平均通行时间最长（43.0 s，DQN 32.3 s、Double DQN 32.3 s），每回合换道次数也最多（1.78 次，DQN 0.77，Double DQN 1.04），说明表格方法的决策更犹豫、换道更不精准。DQN 与 Double DQN 的通行时间不高于规则基线，但通行时间只统计成功回合，且规则基线 100% 通行，不能据此说学习方法更优。
+
+### 12.5 失败构成
+
+![失败构成](results/figures/failure_breakdown.png)
+
+失败全部集中在左转（31）和右转（30），直行为 0：直行两条车道都可通过，不需要换道，失败的唯一来源是没有及时换道。失败具有模型特异性：DQN 的 5 次来自训练种子 42，只在右转（起始在 1 号车道，约 160–172 m 处起未发起换道）；Double DQN 的 9 次来自训练种子 43，只在左转（起始已在正确车道，却做了一次错误换道）；Q-learning 三个种子都有失败，左转 22、右转 25。这些失败只对应少数几个测试种子在不同交通密度下重复出现（DQN 为种子 3007、3019，Double DQN 为 3004、3008、3016，同一测试种子的主车起点相同），因此失败数不宜当作独立样本。这表明剩余失败更像单个模型的策略缺陷，而不是某种算法的系统性问题，也说明评估必须使用多个训练种子。
+
+### 12.6 分场景比较
+
+![分场景比较](results/figures/scenario_comparison.png)
+
+直行在所有方法和密度下均为 100%。Q-learning 的失败在三种密度下分布接近（Low 17、Medium 14、High 16 次），没有明显随密度上升的趋势，说明失败主要来自换道决策本身，而不是交通拥挤。每个格子只有 60 个回合（3 个训练种子 × 20），相差一两个回合就会改变百分比，不宜过度解读单个格子。
+
+汇总 CSV：`results/figures/comparison.csv`、`per_training_seed.csv`、`per_scenario.csv`、`failures.csv`。
 
 
 ## 13. 视频演示

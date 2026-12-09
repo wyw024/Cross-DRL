@@ -28,10 +28,10 @@ import pandas as pd
 from matplotlib import font_manager
 
 ROOT = Path(__file__).resolve().parents[1]
-ALGOS = ["rule_based", "q_learning", "dqn", "double_dqn"]
+ALGOS = ["q_learning", "dqn", "double_dqn"]
 LEARN = ["q_learning", "dqn", "double_dqn"]
-NAME = {"rule_based": "Rule-based", "q_learning": "Q-learning", "dqn": "DQN", "double_dqn": "Double DQN"}
-COLOR = {"rule_based": "#7f7f7f", "q_learning": "#4c78a8", "dqn": "#f58518", "double_dqn": "#54a24b"}
+NAME = {"q_learning": "Q-learning", "dqn": "DQN", "double_dqn": "Double DQN"}
+COLOR = {"q_learning": "#4c78a8", "dqn": "#f58518", "double_dqn": "#54a24b"}
 OUTCOMES = ["passed", "missed_lane", "timeout", "collision", "red_light", "teleport"]
 OUT_COLOR = {"passed": "#54a24b", "missed_lane": "#e45756", "timeout": "#f58518",
              "collision": "#b279a2", "red_light": "#9d755d", "teleport": "#bab0ac"}
@@ -248,7 +248,7 @@ def fig_scenario(df, out):
             if len(g):
                 mat[i, j] = g.ok.mean()
     fig, ax = plt.subplots(figsize=(10, 3.6))
-    im = ax.imshow(mat, vmin=0.5, vmax=1.0, cmap="YlGn", aspect="auto")
+    im = ax.imshow(mat, vmin=0.8, vmax=1.0, cmap="YlGnBu", aspect="auto")
     ax.set_xticks(range(len(cols)), [f"{d}\n{r}" for d, r in cols], fontsize=8)
     ax.set_yticks(range(len(ALGOS)), [NAME[a] for a in ALGOS])
     for i in range(mat.shape[0]):
