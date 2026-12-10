@@ -9,6 +9,6 @@ traci==1.28.0
 sumolib==1.28.0
 
 # 仅录制演示视频（visualization/record_demo.py）需要
-imageio==2.38.2
+imageio==2.38.0
 imageio-ffmpeg==0.8.2
-pillow==13.0.0
+pillow==12.3.0
